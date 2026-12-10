@@ -162,7 +162,8 @@ function vProfile() {
     return `<select id="cnSel"><option value="">เลือกชื่อตัวละคร</option>${opts}<option value="__new"${known ? '' : ' selected'}>＋ ไม่มีในรายชื่อ (พิมพ์ชื่อใหม่)</option></select>
     <input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" placeholder="พิมพ์ชื่อตัวละคร" style="margin-top:8px;${known ? 'display:none' : ''}">`;
   })()}
-  <label for="job">อาชีพ <span id="jobHint" style="font-size:12px"></span></label><select id="job"><option value="">เลือกอาชีพ</option>${Object.entries(JOBS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(j => `<option${j === m.job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}${m.job && !Object.values(JOBS).flat().includes(m.job) ? `<option selected>${esc(m.job)}</option>` : ''}</select>
+  <label for="job">อาชีพ <span id="jobHint" style="font-size:12px"></span></label><select id="job"><option value="">เลือกอาชีพ</option>${Object.entries(JOBS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(j => `<option${j === m.job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}<option value="__new"${m.job && !Object.values(JOBS).flat().includes(m.job) ? ' selected' : ''}>＋ ไม่มีในรายการ (พิมพ์เอง)</option></select>
+  <input type="text" id="jobTxt" maxlength="40" placeholder="พิมพ์ชื่ออาชีพ" value="${m.job && !Object.values(JOBS).flat().includes(m.job) ? esc(m.job) : ''}" style="margin-top:8px;${m.job && !Object.values(JOBS).flat().includes(m.job) ? '' : 'display:none'}">
   <label for="cap">Cap (ดาเมจสูงสุดต่อครั้ง)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
   ${m.capPrev ? `<div class="mut" style="margin-top:6px">Cap ก่อนหน้า: ${fmt(m.capPrev)}</div>` : ''}
   <button class="btn pri" id="saveP">บันทึก</button></div>`;
@@ -312,18 +313,19 @@ document.addEventListener('click', e => {
   if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff, pin: PIN}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
   if (t.id === 'openBuff') return (S.me.isAdmin || PIN) ? go('buff') : pinBox();
   if (t.id === 'pick') return $('file').click();
-  if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, job: $('job').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
+  if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, job: $('job').value === '__new' ? $('jobTxt').value : $('job').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
   if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
   if (t.id === 'sendSum') return sendSummary();
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'file' && e.target.files[0]) return pickImage(e.target.files[0]);
+  if (e.target.id === 'job') { const t = $('jobTxt'); t.style.display = e.target.value === '__new' ? '' : 'none'; if (e.target.value === '__new') t.focus(); return; }
   if (e.target.id === 'cnSel') {
     const v = e.target.value, cn = $('cn');
     if (v === '__new') { cn.style.display = ''; cn.value = ''; cn.focus(); return; }
     cn.style.display = 'none'; cn.value = v;
     const r = findR(v); if (!r) return;
-    $('job').value = r.j; $('jobHint').textContent = '(เดาจากรูป ถ้าผิดเลือกใหม่ได้)';
+    $('job').value = r.j; $('jobTxt').style.display = 'none'; $('jobHint').textContent = '(เดาจากรูป ถ้าผิดเลือกใหม่ได้)';
     if (!draftImg && !me().charImg) {
       const img = await loadImg(r.a); if (!img) return;
       const cv = document.createElement('canvas'); cv.width = cv.height = 200;
