@@ -158,7 +158,7 @@ function vMenu() {
   <div class="tiles">
    <button class="tile" data-go="profile"><b>✎</b>ตัวละคร / Cap</button>
    <button class="tile" data-go="roster"><b>⚔</b>ดูคนลงวอร์</button>
-   <button class="tile wide" data-go="summary"><b>▣</b>ส่งรูปสรุปเข้ากลุ่ม</button>
+   <button class="tile wide" id="quickSum"><b>▣</b>ส่งรูปสรุปเข้ากลุ่ม</button>
    <button class="tile wide" data-go="members"><b>☰</b>ดูสมาชิก (${S.members.length} คน)</button>
    <button class="tile adm ${adm ? '' : 'wide'}" id="openBuff"><b>★</b>จัดตำแหน่ง (ใส่ PIN)</button>
    ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button><button class="tile adm wide" data-go="pre"><b>✚</b>ลงข้อมูลแทนสมาชิก</button>` : ''}
@@ -240,7 +240,7 @@ function vRoster() {
   <div class="cols"><div><div class="colh h-buff">แย่งบัฟ ${t.buff.length}</div>${t.buff.map(card).join('') || '<div class="empty">-</div>'}</div>
   <div><div class="colh h-boss">ตีบอส ${t.boss.length}</div>${t.boss.map(card).join('') || '<div class="empty">-</div>'}</div></div>
   <div style="margin-top:10px"><div class="colh h-res">สำรอง ${t.reserve.length}</div><div class="cols">${t.reserve.map(card).join('')}</div></div>
-  <button class="btn pri" data-go="summary">ส่งรูปสรุปเข้ากลุ่ม</button>`;
+  <button class="btn pri" id="quickSum">ส่งรูปสรุปเข้ากลุ่ม</button>`;
 }
 function vMembers() {
   const list = S.members.slice().sort((a, b) => b.cap - a.cap).filter(m => !q || (nm(m) + ' ' + m.lineName).toLowerCase().includes(q.toLowerCase()));
@@ -337,7 +337,7 @@ async function sendSummary() {
   try {
     await api('saveSummary', {img: $('cv').toDataURL('image/jpeg', .88)});
     try { await liff.sendMessages([{type: 'text', text: 'สรุปวอร์'}]); toast('ส่งแล้ว บอทกำลังส่งรูปเข้ากลุ่ม'); setTimeout(() => liff.closeWindow(), 1200); }
-    catch (e) { toast('บันทึกรูปแล้ว พิมพ์ "สรุปวอร์" ในกลุ่มเพื่อให้บอทส่งรูป'); }
+    catch (e) { toast('สร้างรูปแล้ว แต่ส่งเองไม่ได้เพราะเมนูไม่ได้เปิดจากในกลุ่ม พิมพ์ "สรุปวอร์" ในกลุ่มแทนได้'); }
   } catch (e) { toast(e.message); } finally { busy(false); }
 }
 
@@ -370,6 +370,7 @@ document.addEventListener('click', e => {
   if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, job: $('job').value === '__new' ? $('jobTxt').value : $('job').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
   if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
   if (t.id === 'sendSum') return sendSummary();
+  if (t.id === 'quickSum') { busy(true); return drawSummary().then(sendSummary).catch(e => { busy(false); toast(e.message); }); }
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'file' && e.target.files[0]) return pickImage(e.target.files[0]);
