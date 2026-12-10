@@ -144,7 +144,7 @@ function vMenu() {
    <button class="tile adm ${adm ? '' : 'wide'}" id="openBuff"><b>★</b>จัดตำแหน่ง (ใส่ PIN)</button>
    ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button>` : ''}
   </div>
-  ${!S.me.adminSet ? `<p class="mut" style="margin-top:14px">ยังไม่มีหัวกิล: หัวกิลพิมพ์ <b>#หัวกิล รหัส</b> ในแชทกับบอท</p>` : ''}`;
+  ${!S.me.adminSet ? `<p class="mut" style="margin-top:14px">ยังไม่มีแอดมิน: พิมพ์ <b>#แอดมิน รหัส</b> ในแชทกับบอท</p>` : ''}`;
 }
 let draftImg = null;
 function vProfile() {
@@ -217,7 +217,7 @@ function vBuff() {
   <button class="sw ${m.buff ? 'on' : ''}" data-buff="${esc(m.userId)}" aria-label="แย่งบัฟ ${esc(nm(m))}" aria-pressed="${m.buff}"></button></div>`).join('')}`;
 }
 function vRound() {
-  if (!S.me.isAdmin) return top('เปิดรอบใหม่') + '<div class="empty">หัวกิลเท่านั้น</div>';
+  if (!S.me.isAdmin) return top('เปิดรอบใหม่') + '<div class="empty">แอดมินเท่านั้น</div>';
   return top('เปิดรอบใหม่ ↻') + `<div class="box"><p style="margin:0">รอบปัจจุบัน: <b>${esc(S.round.label)}</b></p>
   <p class="mut">เปิดรอบใหม่แล้ว ทุกคนต้องกดสะดวก/ลาใหม่ ตำแหน่งรอบเก่าจะถูกเก็บเป็นประวัติ ส่วนรายชื่อแย่งบัฟยังอยู่เหมือนเดิม</p>
   <label for="rl">ชื่อรอบ</label><input type="text" id="rl" maxlength="40" placeholder="เช่น เสาร์ 13 ธ.ค. 2 ทุ่ม">
