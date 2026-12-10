@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>R00KIE ลงวอร์</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1220;--panel:#171c2e;--card:#1e2540;--ink:#eef0f6;--mut:#9aa3bb;--gold:#f2b632;--red:#e5484d;--green:#22c55e;--line:#2a3150}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:700;margin:0}
+#app{max-width:560px;margin:auto;padding:14px 14px 90px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{width:40px;height:40px;border-radius:12px;background:var(--panel);border:0;color:var(--ink);font-size:20px;flex:none}
+.top h2{font-size:20px;flex:1}
+.mut{color:var(--mut);font-size:13.5px}
+.me{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:12px}
+.pf{border-radius:50%;flex:none;object-fit:cover;background:#2a3150;display:grid;place-items:center;font-weight:700;color:#fff;overflow:hidden}
+.ci{border-radius:10px;flex:none;object-fit:cover;background:#2a3150;overflow:hidden}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.c-buff{background:var(--gold);color:#1a1300}.c-boss{background:var(--red);color:#fff}.c-reserve{background:#4c5a8a;color:#fff}
+.c-leave{background:#3a3f55;color:#cfd3e0}.c-pending,.c-extra,.c-noprofile{background:#2a3150;color:var(--mut)}
+.c-yes{background:var(--green);color:#04210f}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{border:0;border-radius:14px;padding:16px 8px;background:var(--card);color:var(--ink);font:600 15px "IBM Plex Sans Thai";text-align:center;min-height:84px}
+.tile b{display:block;font-size:22px;color:var(--gold);line-height:1;margin-bottom:6px}
+.tile.wide{grid-column:1/-1}.tile.adm{background:#33260d;border:1px dashed var(--gold)}
+.alert{background:#3b1416;border:1px solid var(--red);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 16px "IBM Plex Sans Thai";margin-top:10px;color:#fff;background:#3a3f55}
+.btn.pri{background:var(--gold);color:#1a1300}.btn.ok{background:#1f9d55}.btn.big{padding:22px;font-size:19px}
+.btn.sel{outline:3px solid #fff;outline-offset:2px}
+.btn:disabled{opacity:.5}
+label{display:block;font-size:13.5px;color:var(--mut);margin:14px 0 6px}
+input[type=text],input[type=search],input[inputmode]{width:100%;font:16px "IBM Plex Sans Thai";background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px}
+input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.box{background:var(--panel);border-radius:16px;padding:14px;margin-top:12px}
+.up{display:flex;gap:12px;align-items:center}
+.up .ci{width:96px;height:96px}
+.mc{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:12px;padding:7px;margin-bottom:6px;border:0;width:100%;color:var(--ink);text-align:left;font:inherit}
+.mc .nm{flex:1;overflow:hidden;line-height:1.3}
+.mc .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.mc .nm span{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mc .cp{font-weight:700;font-size:13px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.colh{font-family:Kanit;font-size:15px;padding:6px;border-radius:10px;margin-bottom:6px;text-align:center}
+.h-buff{background:var(--gold);color:#1a1300}.h-boss{background:var(--red);color:#fff}.h-res{background:#4c5a8a;color:#fff}
+.cols .mc{flex-direction:column;align-items:stretch;gap:4px;padding:6px}
+.cols .mc .imgs{display:flex;gap:4px;align-items:center}
+.tg{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:12px;padding:8px;margin-bottom:6px}
+.sw{width:52px;height:30px;border-radius:99px;background:#3a3f55;position:relative;flex:none;border:0}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--gold)}.sw.on::after{left:26px}
+.hist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12px}
+.hist div{background:var(--bg);border-radius:10px;padding:6px 2px}
+.hero{border-radius:16px;overflow:hidden;height:220px;position:relative;background:#2a3150}
+.hero img.ci{width:100%;height:100%;border-radius:0}
+.hero .ov{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;align-items:center;text-shadow:0 1px 6px #000}
+.stat2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat2 div{background:var(--panel);border-radius:14px;padding:12px;text-align:center}
+.stat2 b{display:block;font-family:Kanit;font-size:22px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;display:none;z-index:9;max-width:90vw;text-align:center}
+#busy{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:8;color:#fff;font-weight:600}
+.dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:7;padding:20px}
+.dlg>div{background:var(--panel);border-radius:18px;padding:18px;width:100%;max-width:420px}
+#sumPrev{width:100%;border-radius:12px;margin-top:10px;display:block}
+.empty{color:var(--mut);text-align:center;padding:20px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.sw::after{transition:none}}
+</style>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body>
+<div id="app"><p class="empty">กำลังโหลด…</p></div>
+<div id="busy">กำลังทำงาน…</div>
+<div id="toast"></div>
+<canvas id="cv" hidden></canvas>
+<script>
+{
+const GAS = 'https://script.google.com/macros/s/AKfycbzwk7Awpm6nxxFuOlPsE_auOIApEPi5ThoQmu52jKcmIX6DnAAtPPvUj2Lt6zB2F6DS0g/exec';
+let S = null, view = 'menu', detailId = null, q = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n || 0);
+const POS = {buff:'แย่งบัฟ',boss:'ตีบอส',reserve:'สำรอง',leave:'ลา',extra:'ไม่ติดทีม',noprofile:'ยังไม่กรอก Cap',pending:'ยังไม่ตอบ'};
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const nm = m => m.charName || m.lineName || '?';
+const pfImg = (m, size) => m.pic ? `<img class="pf" src="${esc(m.pic)}" width="${size}" height="${size}" alt="">`
+  : `<div class="pf" style="width:${size}px;height:${size}px;background:hsl(${hue(m.lineName)},50%,40%)">${esc((m.lineName || '?').slice(0, 1))}</div>`;
+const ciImg = (m, size) => m.charImg ? `<img class="ci" src="${esc(m.charImg)}" width="${size}" height="${size}" alt="">`
+  : `<div class="ci" style="width:${size}px;height:${size}px;display:grid;place-items:center;color:var(--mut);font-size:11px">ไม่มีรูป</div>`;
+const chip = p => `<span class="chip c-${esc(p)}">${esc(POS[p] || p)}</span>`;
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2600); };
+const busy = on => { $('busy').style.display = on ? 'grid' : 'none'; };
+
+async function api(a, data = {}) {
+  const r = await fetch(GAS, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({a, tok: liff.getAccessToken(), ...data})});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+async function run(a, data, okMsg) {
+  busy(true);
+  try { const r = await api(a, data); if (r.members) S = r; if (okMsg) toast(okMsg); render(); return r; }
+  catch (e) { toast(e.message); } finally { busy(false); }
+}
+const me = () => S.members.find(m => m.userId === S.me.userId) || {};
+const go = v => { view = v; window.scrollTo(0, 0); render(); };
+const top = t => `<div class="top"><button class="back" data-go="menu" aria-label="กลับ">‹</button><h2>${t}</h2></div>`;
+
+function render() {
+  const app = $('app');
+  const V = {menu: vMenu, profile: vProfile, status: vStatus, roster: vRoster, members: vMembers, detail: vDetail, buff: vBuff, round: vRound, summary: vSummary}[view] || vMenu;
+  app.innerHTML = V();
+  if (view === 'summary') drawSummary();
+}
+function vMenu() {
+  const m = me(), adm = S.me.isAdmin;
+  return `<h1 style="font-size:26px;color:var(--gold)">${esc(S.guild)} · ลงวอร์</h1>
+  <p class="mut" style="margin:2px 0 12px">รอบ: <b style="color:var(--ink)">${esc(S.round.label || '-')}</b> · สะดวก ${S.counts.yes} · ลา ${S.counts.no} · ยังไม่ตอบ ${S.counts.pending}</p>
+  <div class="me">${pfImg(m, 48)}${m.charImg ? ciImg(m, 48) : ''}<div style="flex:1;overflow:hidden"><h3 style="font-size:17px">${esc(m.charName || 'ยังไม่ได้กรอกตัวละคร')}</h3>
+  <div class="mut">${esc(m.lineName)} · Cap ${m.cap ? fmt(m.cap) : '-'}${m.rank ? ' · อันดับ #' + m.rank : ''}</div></div>${chip(m.pos || 'pending')}</div>
+  ${!m.cap ? `<div class="alert" style="background:#33260d;border-color:var(--gold)">กรอกชื่อตัวละครกับ Cap ก่อน ถึงจะถูกจัดลงทีม</div>` : ''}
+  ${adm && S.alerts.length ? `<div class="alert">${S.alerts.map(esc).join('<br>')}</div>` : ''}
+  <div class="tiles">
+   <button class="tile" data-go="profile"><b>✎</b>ตัวละคร / Cap</button>
+   <button class="tile" data-go="status"><b>✓</b>สะดวก / ลา</button>
+   <button class="tile" data-go="roster"><b>⚔</b>ดูคนลงวอร์</button>
+   <button class="tile" data-go="summary"><b>▣</b>ส่งรูปสรุป</button>
+   <button class="tile wide" data-go="members"><b>☰</b>ดูสมาชิก (${S.members.length} คน)</button>
+   ${adm ? `<button class="tile adm" data-go="buff"><b>★</b>จัดคนแย่งบัฟ</button><button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button>` : ''}
+  </div>
+  ${!S.me.adminSet ? `<p class="mut" style="margin-top:14px">ยังไม่มีหัวกิล: หัวกิลพิมพ์ <b>#หัวกิล รหัส</b> ในแชทกับบอท</p>` : ''}`;
+}
+let draftImg = null;
+function vProfile() {
+  const m = me();
+  return top('ตัวละคร / Cap') + `<div class="box">
+  <div class="mut">ชื่อไลน์: ${esc(m.lineName)} (ดึงจากไลน์อัตโนมัติ)</div>
+  <label>รูปตัวละคร</label>
+  <div class="up"><div id="imgPrev">${draftImg ? `<img class="ci" src="${draftImg}" width="96" height="96" alt="">` : ciImg(m, 96)}</div>
+   <div style="flex:1"><input type="file" id="file" accept="image/*" hidden><button class="btn" style="margin:0" id="pick">เลือกรูป</button><div class="mut" style="margin-top:6px">รูปจะถูกครอปเป็นสี่เหลี่ยมให้อัตโนมัติ</div></div></div>
+  <label for="cn">ชื่อตัวละคร</label><input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" placeholder="เช่น ShadowFang">
+  <label for="cap">Cap (ดาเมจสูงสุดต่อครั้ง)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
+  ${m.capPrev ? `<div class="mut" style="margin-top:6px">Cap ก่อนหน้า: ${fmt(m.capPrev)}</div>` : ''}
+  <button class="btn pri" id="saveP">บันทึก</button></div>`;
+}
+function vStatus() {
+  const m = me();
+  return top('สะดวก / ลา') + `<p class="mut">รอบ: <b style="color:var(--ink)">${esc(S.round.label || '-')}</b></p>
+  <button class="btn ok big ${m.status === 'yes' ? 'sel' : ''}" data-st="yes">✓ สะดวก ลงวอร์</button>
+  <button class="btn big ${m.status === 'no' ? 'sel' : ''}" data-st="no">✕ ไม่สะดวก (ลา)</button>
+  <div class="box">ตอนนี้คุณ: ${chip(m.pos || 'pending')}<div class="mut" style="margin-top:6px">ตอบแล้ว ${S.counts.yes + S.counts.no}/${S.counts.total} · สะดวก ${S.counts.yes} · ลา ${S.counts.no}</div>
+  ${m.status === 'yes' && !m.cap ? '<div class="mut" style="color:var(--gold)">ยังไม่ได้กรอก Cap จะยังไม่ถูกจัดลงทีม</div>' : ''}</div>`;
+}
+const card = m => `<button class="mc" data-det="${esc(m.userId)}"><div class="imgs">${pfImg(m, 30)}${ciImg(m, 40)}</div>
+ <div class="nm"><b>${esc(nm(m))}</b><span>${esc(m.lineName)}</span></div><div class="cp">${short(m.cap)}</div></button>`;
+const team = () => {
+  const by = p => S.members.filter(m => m.pos === p).sort((a, b) => b.cap - a.cap);
+  return {buff: by('buff'), boss: by('boss'), reserve: by('reserve')};
+};
+function vRoster() {
+  const t = team();
+  return top('คนลงวอร์') + `<p class="mut">${esc(S.round.label || '')} · ${t.buff.length + t.boss.length}/${S.teamSize} คน · ลา ${S.counts.no} · ยังไม่ตอบ ${S.counts.pending}</p>
+  <div class="cols"><div><div class="colh h-buff">แย่งบัฟ ${t.buff.length}</div>${t.buff.map(card).join('') || '<div class="empty">-</div>'}</div>
+  <div><div class="colh h-boss">ตีบอส ${t.boss.length}</div>${t.boss.map(card).join('') || '<div class="empty">-</div>'}</div></div>
+  <div style="margin-top:10px"><div class="colh h-res">สำรอง ${t.reserve.length}</div><div class="cols">${t.reserve.map(card).join('')}</div></div>
+  <button class="btn pri" data-go="summary">ส่งรูปสรุปเข้ากลุ่ม</button>`;
+}
+function vMembers() {
+  const list = S.members.slice().sort((a, b) => b.cap - a.cap).filter(m => !q || (nm(m) + ' ' + m.lineName).toLowerCase().includes(q.toLowerCase()));
+  return top(`สมาชิก ${S.members.length} คน`) + `<input type="search" id="q" placeholder="ค้นหาชื่อตัวละคร / ชื่อไลน์" value="${esc(q)}" style="margin-bottom:10px">
+  ${list.map(m => `<button class="mc" data-det="${esc(m.userId)}"><span class="mut" style="width:22px;text-align:right">${m.rank || ''}</span>${pfImg(m, 32)}${ciImg(m, 40)}
+  <div class="nm"><b>${esc(nm(m))}</b><span>${esc(m.lineName)} · ${m.cap ? short(m.cap) : 'ยังไม่กรอก'}</span></div>${chip(m.pos)}</button>`).join('') || '<div class="empty">ไม่พบ</div>'}`;
+}
+function vDetail() {
+  const m = S.members.find(x => x.userId === detailId);
+  if (!m) return top('สมาชิก') + '<div class="empty">ไม่พบ</div>';
+  const diff = m.capPrev && m.cap ? ((m.cap - m.capPrev) / m.capPrev * 100) : 0;
+  const ago = m.updatedAt ? Math.floor((Date.now() - m.updatedAt) / 864e5) : null;
+  return `<div class="top"><button class="back" data-go="members" aria-label="กลับ">‹</button><h2>สรุปตัวละคร</h2></div>
+  <div class="hero">${m.charImg ? `<img class="ci" src="${esc(m.charImg)}" alt="">` : ''}<div class="ov">${pfImg(m, 46)}<div><h3 style="font-size:21px">${esc(nm(m))}</h3><div style="font-size:14px">ไลน์: ${esc(m.lineName)}</div></div></div></div>
+  <div class="stat2"><div><b>${m.cap ? fmt(m.cap) : '-'}</b><span class="mut">Cap</span></div><div><b>${m.rank ? '#' + m.rank : '-'}</b><span class="mut">อันดับในกิล</span></div></div>
+  <div class="box">รอบนี้: ${chip(m.pos)} ${m.buff ? '<span class="chip c-buff" style="margin-left:4px">★ คนแย่งบัฟ</span>' : ''}
+  <div class="mut" style="margin-top:6px">${ago === null ? 'ยังไม่เคยอัพเดท Cap' : 'อัพเดท Cap ' + (ago === 0 ? 'วันนี้' : ago + ' วันก่อน')}${m.capPrev ? ` (เดิม ${fmt(m.capPrev)} ${diff >= 0 ? '▲' : '▼'}${Math.abs(diff).toFixed(1)}%)` : ''}</div></div>
+  <label>ตำแหน่ง 4 รอบล่าสุด</label>
+  ${m.hist.length ? `<div class="hist">${m.hist.map(h => `<div><span class="mut">${esc(h.label)}</span><div style="margin-top:4px">${chip(h.pos)}</div></div>`).join('')}</div>` : '<div class="mut">ยังไม่มีประวัติ (เริ่มเก็บเมื่อเปิดรอบใหม่)</div>'}`;
+}
+function vBuff() {
+  if (!S.me.isAdmin) return top('จัดคนแย่งบัฟ') + '<div class="empty">หัวกิลเท่านั้น</div>';
+  const list = S.members.slice().sort((a, b) => (b.buff - a.buff) || (b.cap - a.cap));
+  return top('จัดคนแย่งบัฟ ★') + `<p class="mut">เปิดสวิตช์ = แย่งบัฟ (ได้ลงเสมอถ้ากดสะดวก) · ปิด = ตีบอส · ระบบจำไว้ทุกรอบ</p>
+  ${list.map(m => `<div class="tg">${pfImg(m, 30)}<div class="nm" style="flex:1;overflow:hidden"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm(m))}</b><span class="mut">${esc(m.lineName)} · ${short(m.cap)} · ${esc(POS[m.pos])}</span></div>
+  <button class="sw ${m.buff ? 'on' : ''}" data-buff="${esc(m.userId)}" aria-label="แย่งบัฟ ${esc(nm(m))}" aria-pressed="${m.buff}"></button></div>`).join('')}`;
+}
+function vRound() {
+  if (!S.me.isAdmin) return top('เปิดรอบใหม่') + '<div class="empty">หัวกิลเท่านั้น</div>';
+  return top('เปิดรอบใหม่ ↻') + `<div class="box"><p style="margin:0">รอบปัจจุบัน: <b>${esc(S.round.label)}</b></p>
+  <p class="mut">เปิดรอบใหม่แล้ว ทุกคนต้องกดสะดวก/ลาใหม่ ตำแหน่งรอบเก่าจะถูกเก็บเป็นประวัติ ส่วนรายชื่อแย่งบัฟยังอยู่เหมือนเดิม</p>
+  <label for="rl">ชื่อรอบ</label><input type="text" id="rl" maxlength="40" placeholder="เช่น เสาร์ 13 ธ.ค. 2 ทุ่ม">
+  <button class="btn pri" id="doRound">เปิดรอบใหม่</button></div>`;
+}
+function vSummary() {
+  return top('รูปสรุป') + `<p class="mut">รูปนี้จะส่งเข้ากลุ่ม (บอทเป็นคนส่ง ฟรี)</p><img id="sumPrev" alt="รูปสรุปทีมลงวอร์">
+  <button class="btn pri" id="sendSum">ส่งเข้ากลุ่ม</button>`;
+}
+
+/* ---------- summary image ---------- */
+const loadImg = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fit(c, s, w) { s = String(s); if (c.measureText(s).width <= w) return s; while (s.length > 1 && c.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+async function drawSummary() {
+  await Promise.all([document.fonts.load('700 30px Kanit'), document.fonts.load('400 20px "IBM Plex Sans Thai"'), document.fonts.load('600 20px "IBM Plex Sans Thai"')]).catch(() => {});
+  const t = team(), cv = $('cv'), c = cv.getContext('2d');
+  const W = 1600, P = 40, CH = 112, G = 12, HEAD = 150;
+  const lw = 560, rw = W - P * 2 - lw - 24, bw = (rw - G) / 2;
+  const leftH = t.buff.length * (CH + G), rightH = Math.ceil(t.boss.length / 2) * (CH + G);
+  const resRows = Math.ceil(t.reserve.length / 3), resH = t.reserve.length ? 70 + resRows * (CH + G) : 0;
+  const H = HEAD + 60 + Math.max(leftH, rightH, CH) + resH + 60;
+  cv.width = W; cv.height = H;
+  const bg = c.createRadialGradient(W / 2, 0, 50, W / 2, 0, H); bg.addColorStop(0, '#25305a'); bg.addColorStop(1, '#0b0f1c');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#f2b632'; c.font = '700 54px Kanit'; c.textBaseline = 'alphabetic'; c.fillText(S.guild + ' · ทีมลงวอร์', P, 80);
+  c.fillStyle = '#cfd5e6'; c.font = '400 28px "IBM Plex Sans Thai"';
+  c.fillText(fit(c, (S.round.label || '') + ' · ' + (t.buff.length + t.boss.length) + ' คน · เรียงตาม Cap', W - P * 2 - 300), P, 124);
+  const now = new Date(); c.textAlign = 'right'; c.font = '400 22px "IBM Plex Sans Thai"'; c.fillStyle = '#9aa3bb';
+  c.fillText('สรุป ' + now.getDate() + '/' + (now.getMonth() + 1) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), W - P, 124); c.textAlign = 'left';
+  const imgs = {};
+  await Promise.all([...t.buff, ...t.boss, ...t.reserve].map(async m => { imgs[m.userId] = [await loadImg(m.pic), await loadImg(m.charImg)]; }));
+  const head = (x, y, w, txt, col, ink) => { c.fillStyle = col; rr(c, x, y, w, 46, 12); c.fill(); c.fillStyle = ink; c.font = '700 26px Kanit'; c.textAlign = 'center'; c.fillText(txt, x + w / 2, y + 33); c.textAlign = 'left'; };
+  const drawCard = (m, x, y, w, accent) => {
+    c.fillStyle = 'rgba(11,15,28,.85)'; rr(c, x, y, w, CH, 16); c.fill(); c.strokeStyle = '#2a3150'; c.lineWidth = 2; c.stroke();
+    const [pi, ci] = imgs[m.userId] || [];
+    c.save(); c.beginPath(); c.arc(x + 46, y + CH / 2, 34, 0, Math.PI * 2); c.clip();
+    if (pi) c.drawImage(pi, x + 12, y + CH / 2 - 34, 68, 68); else { c.fillStyle = `hsl(${hue(m.lineName)},50%,40%)`; c.fillRect(x + 12, y + 10, 68, 92); }
+    c.restore();
+    c.save(); rr(c, x + 88, y + 12, 88, 88, 12); c.clip();
+    if (ci) { const s = Math.min(ci.width, ci.height); c.drawImage(ci, (ci.width - s) / 2, (ci.height - s) / 2, s, s, x + 88, y + 12, 88, 88); } else { c.fillStyle = '#2a3150'; c.fillRect(x + 88, y + 12, 88, 88); }
+    c.restore();
+    const tx = x + 190, tw = w - 200;
+    c.fillStyle = '#eef0f6'; c.font = '600 28px "IBM Plex Sans Thai"'; c.fillText(fit(c, nm(m), tw), tx, y + 40);
+    c.fillStyle = '#9aa3bb'; c.font = '400 21px "IBM Plex Sans Thai"'; c.fillText(fit(c, m.lineName, tw), tx, y + 70);
+    c.fillStyle = accent; c.font = '700 22px Kanit'; c.fillText('Cap ' + fmt(m.cap), tx, y + 98);
+  };
+  let y0 = HEAD + 10;
+  head(P, y0, lw, 'แย่งบัฟ (' + t.buff.length + ')', '#f2b632', '#1a1300');
+  head(P + lw + 24, y0, rw, 'ตีบอส (' + t.boss.length + ')', '#e5484d', '#fff');
+  y0 += 60;
+  t.buff.forEach((m, i) => drawCard(m, P, y0 + i * (CH + G), lw, '#f2b632'));
+  t.boss.forEach((m, i) => drawCard(m, P + lw + 24 + (i % 2) * (bw + G), y0 + Math.floor(i / 2) * (CH + G), bw, '#ff8a8d'));
+  if (t.reserve.length) {
+    let ry = y0 + Math.max(leftH, rightH, CH) + 14;
+    head(P, ry, W - P * 2, 'สำรอง ' + t.reserve.length + ' คน (มีคนลาจะเลื่อนขึ้นตามลำดับ)', '#4c5a8a', '#fff');
+    ry += 60; const w3 = (W - P * 2 - G * 2) / 3;
+    t.reserve.forEach((m, i) => drawCard(m, P + (i % 3) * (w3 + G), ry + Math.floor(i / 3) * (CH + G), w3, '#a9b6e8'));
+  }
+  const p = $('sumPrev'); if (p) p.src = cv.toDataURL('image/jpeg', .88);
+}
+async function sendSummary() {
+  busy(true);
+  try {
+    await api('saveSummary', {img: $('cv').toDataURL('image/jpeg', .88)});
+    try { await liff.sendMessages([{type: 'text', text: 'สรุปวอร์'}]); toast('ส่งแล้ว บอทกำลังส่งรูปเข้ากลุ่ม'); setTimeout(() => liff.closeWindow(), 1200); }
+    catch (e) { toast('บันทึกรูปแล้ว พิมพ์ "สรุปวอร์" ในกลุ่มเพื่อให้บอทส่งรูป'); }
+  } catch (e) { toast(e.message); } finally { busy(false); }
+}
+
+/* ---------- image upload ---------- */
+async function pickImage(f) {
+  const img = await loadImg(URL.createObjectURL(f));
+  if (!img) return toast('เปิดรูปนี้ไม่ได้');
+  const cv = document.createElement('canvas'), s = Math.min(img.width, img.height);
+  let size = 260, qual = .82, out = '';
+  do {
+    cv.width = cv.height = size;
+    cv.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+    out = cv.toDataURL('image/jpeg', qual);
+    qual -= .1; if (qual < .45) { size -= 40; qual = .8; }
+  } while (out.length > 45000 && size > 100);
+  draftImg = out; $('imgPrev').innerHTML = `<img class="ci" src="${out}" width="96" height="96" alt="">`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.det) { detailId = t.dataset.det; return go('detail'); }
+  if (t.dataset.st) return run('setStatus', {status: t.dataset.st}, t.dataset.st === 'yes' ? 'บันทึก: สะดวก ✓' : 'บันทึก: ลา');
+  if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
+  if (t.id === 'pick') return $('file').click();
+  if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
+  if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
+  if (t.id === 'sendSum') return sendSummary();
+});
+document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files[0]) pickImage(e.target.files[0]); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); }
+  if (e.target.id === 'cap') { const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? Number(d).toLocaleString('en-US') : ''; }
+});
+function confirmBox(msg, ok) {
+  const d = document.createElement('div'); d.className = 'dlg';
+  d.innerHTML = `<div><p style="margin:0 0 6px">${esc(msg)}</p><button class="btn pri" data-y>ยืนยัน</button><button class="btn" data-n>ยกเลิก</button></div>`;
+  d.addEventListener('click', e => { if (e.target.closest('[data-y]')) { d.remove(); ok(); } else if (e.target.closest('[data-n]') || e.target === d) d.remove(); });
+  document.body.appendChild(d);
+}
+
+(async () => {
+  try {
+    const cfg = await (await fetch(GAS + '?a=cfg')).json();
+    if (!cfg.liffId) throw new Error('ยังไม่ได้ตั้งค่า LIFF_ID ในชีต');
+    await liff.init({liffId: cfg.liffId});
+    if (!liff.isLoggedIn()) return liff.login({redirectUri: location.href});
+    S = await api('state');
+    render();
+  } catch (e) { $('app').innerHTML = `<p class="empty">เปิดเมนูไม่ได้: ${esc(e.message)}<br><br>ลองปิดแล้วเปิดใหม่จากลิงก์ในกลุ่ม</p>`; }
+})();
+}
+</script>
+</body>
+</html>
