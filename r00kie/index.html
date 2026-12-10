@@ -136,8 +136,16 @@ async function api(a, data = {}) {
 }
 async function run(a, data, okMsg) {
   busy(true);
-  try { const r = await api(a, data); if (r.members) S = r; if (okMsg) toast(okMsg); render(); return r; }
+  try { const r = await api(a, data); if (r.members) S = r; if (okMsg) toast(okMsg); render(); if (AUTO_SUM.includes(a)) autoSum(); return r; }
   catch (e) { toast(e.message); } finally { busy(false); }
+}
+/* Keep the group's summary image current: after any change, redraw and upload it quietly (no message sent). */
+const AUTO_SUM = ['setStatus', 'setBuff', 'saveProfile', 'adminSaveChar', 'newRound'];
+function autoSum() {
+  clearTimeout(autoSum.t);
+  autoSum.t = setTimeout(async () => {
+    try { await drawSummary(); await api('saveSummary', {img: $('cv').toDataURL('image/jpeg', .88)}); } catch (e) { /* next change retries */ }
+  }, 1500);
 }
 const me = () => S.members.find(m => m.userId === S.me.userId) || {};
 const go = v => { view = v; window.scrollTo(0, 0); render(); };
@@ -383,7 +391,7 @@ document.addEventListener('click', e => {
   if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, job: $('job').value === '__new' ? $('jobTxt').value : $('job').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
   if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
   if (t.id === 'sendSum') return sendSummary();
-  if (t.id === 'quickSum') { busy(true); return drawSummary().then(sendSummary).catch(e => { busy(false); toast(e.message); }); }
+  if (t.id === 'quickSum') { busy(true); clearTimeout(autoSum.t); return api('state').then(r => { S = r; }).then(drawSummary).then(sendSummary).catch(e => { busy(false); toast(e.message); }); }
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'file' && e.target.files[0]) return pickImage(e.target.files[0]);
