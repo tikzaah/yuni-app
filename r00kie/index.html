@@ -86,6 +86,7 @@ const JOBS = {
   'สายโจร (Thief)': ['Night Lord','Shadower','Dual Blade','Night Walker','Phantom','Xenon','Cadena','Khali','Hoyoung'],
   'สายโจรสลัด (Pirate)': ['Buccaneer (Viper)','Corsair (Captain)','Cannoneer','Thunder Breaker (Striker)','Shade (Eunwol)','Mechanic','Angelic Buster','Ark','Hayato','Mo Xuan']
 };
+let PIN = '';
 let S = null, view = 'menu', detailId = null, q = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +138,8 @@ function vMenu() {
    <button class="tile" data-go="roster"><b>⚔</b>ดูคนลงวอร์</button>
    <button class="tile" data-go="summary"><b>▣</b>ส่งรูปสรุป</button>
    <button class="tile wide" data-go="members"><b>☰</b>ดูสมาชิก (${S.members.length} คน)</button>
-   ${adm ? `<button class="tile adm" data-go="buff"><b>★</b>จัดคนแย่งบัฟ</button><button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button>` : ''}
+   <button class="tile adm ${adm ? '' : 'wide'}" id="openBuff"><b>★</b>จัดตำแหน่ง (ใส่ PIN)</button>
+   ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button>` : ''}
   </div>
   ${!S.me.adminSet ? `<p class="mut" style="margin-top:14px">ยังไม่มีหัวกิล: หัวกิลพิมพ์ <b>#หัวกิล รหัส</b> ในแชทกับบอท</p>` : ''}`;
 }
@@ -197,9 +199,9 @@ function vDetail() {
   ${m.hist.length ? `<div class="hist">${m.hist.map(h => `<div><span class="mut">${esc(h.label)}</span><div style="margin-top:4px">${chip(h.pos)}</div></div>`).join('')}</div>` : '<div class="mut">ยังไม่มีประวัติ (เริ่มเก็บเมื่อเปิดรอบใหม่)</div>'}`;
 }
 function vBuff() {
-  if (!S.me.isAdmin) return top('จัดคนแย่งบัฟ') + '<div class="empty">หัวกิลเท่านั้น</div>';
+  if (!S.me.isAdmin && !PIN) return top('จัดตำแหน่ง') + '<div class="empty">ต้องใส่ PIN ก่อน</div>';
   const list = S.members.slice().sort((a, b) => (b.buff - a.buff) || (b.cap - a.cap));
-  return top('จัดคนแย่งบัฟ ★') + `<p class="mut">เปิดสวิตช์ = แย่งบัฟ (ได้ลงเสมอถ้ากดสะดวก) · ปิด = ตีบอส · ระบบจำไว้ทุกรอบ</p>
+  return top('จัดตำแหน่ง ★') + `${S.alerts.length ? `<div class="alert" style="margin:0 0 10px">${S.alerts.map(esc).join('<br>')}</div>` : ''}<p class="mut">เปิดสวิตช์ = แย่งบัฟ (ได้ลงเสมอถ้ากดสะดวก) · ปิด = ตีบอส · ระบบจำไว้ทุกรอบ</p>
   ${list.map(m => `<div class="tg">${pfImg(m, 30)}<div class="nm" style="flex:1;overflow:hidden"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm(m))}</b><span class="mut">${m.job ? esc(m.job) + ' · ' : ''}${esc(m.lineName)} · ${short(m.cap)} · ${esc(POS[m.pos])}</span></div>
   <button class="sw ${m.buff ? 'on' : ''}" data-buff="${esc(m.userId)}" aria-label="แย่งบัฟ ${esc(nm(m))}" aria-pressed="${m.buff}"></button></div>`).join('')}`;
 }
@@ -297,7 +299,8 @@ document.addEventListener('click', e => {
   if (t.dataset.go) return go(t.dataset.go);
   if (t.dataset.det) { detailId = t.dataset.det; return go('detail'); }
   if (t.dataset.st) return run('setStatus', {status: t.dataset.st}, t.dataset.st === 'yes' ? 'บันทึก: สะดวก ✓' : 'บันทึก: ลา');
-  if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
+  if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff, pin: PIN}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
+  if (t.id === 'openBuff') return (S.me.isAdmin || PIN) ? go('buff') : pinBox();
   if (t.id === 'pick') return $('file').click();
   if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, job: $('job').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
   if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
@@ -308,6 +311,18 @@ document.addEventListener('input', e => {
   if (e.target.id === 'q') { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); }
   if (e.target.id === 'cap') { const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? Number(d).toLocaleString('en-US') : ''; }
 });
+function pinBox() {
+  const d = document.createElement('div'); d.className = 'dlg';
+  d.innerHTML = `<div><h3 style="font-size:18px">ใส่ PIN เพื่อจัดตำแหน่ง</h3><input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="margin-top:12px;font-size:22px;letter-spacing:.3em;text-align:center"><button class="btn pri" data-y>เข้า</button><button class="btn" data-n>ยกเลิก</button></div>`;
+  const tryPin = async () => {
+    const v = d.querySelector('#pinIn').value.trim(); if (!v) return;
+    busy(true);
+    try { await api('checkPin', {pin: v}); PIN = v; d.remove(); go('buff'); } catch (e) { toast(e.message); d.querySelector('#pinIn').value = ''; } finally { busy(false); }
+  };
+  d.addEventListener('click', e => { if (e.target.closest('[data-y]')) tryPin(); else if (e.target.closest('[data-n]') || e.target === d) d.remove(); });
+  d.addEventListener('keydown', e => { if (e.key === 'Enter') tryPin(); });
+  document.body.appendChild(d); d.querySelector('#pinIn').focus();
+}
 function confirmBox(msg, ok) {
   const d = document.createElement('div'); d.className = 'dlg';
   d.innerHTML = `<div><p style="margin:0 0 6px">${esc(msg)}</p><button class="btn pri" data-y>ยืนยัน</button><button class="btn" data-n>ยกเลิก</button></div>`;
