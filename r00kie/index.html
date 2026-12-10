@@ -209,7 +209,7 @@ function vProfile() {
     <input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" placeholder="พิมพ์ชื่อตัวละคร" style="margin-top:8px;${known ? 'display:none' : ''}">`;
   })()}
   <label for="job">อาชีพ <span id="jobHint" style="font-size:12px"></span></label>${jobSel(m.job)}
-  <label for="cap">Cap (ดาเมจสูงสุดต่อครั้ง)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
+  <label for="cap">Cap (ดาเมจสูงสุดต่อครั้ง)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 546 (= 546 ล้าน)">
   ${m.capPrev ? `<div class="mut" style="margin-top:6px">Cap ก่อนหน้า: ${fmt(m.capPrev)}</div>` : ''}
   <button class="btn pri" id="saveP">บันทึก (ยืนยันว่าเป็นตัวละครของฉัน)</button></div>`;
 }
@@ -238,7 +238,7 @@ function vPreEdit() {
   ${imgBox(m)}
   <label for="cn">ชื่อตัวละคร</label><input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" ${isNew ? '' : 'readonly style="opacity:.7"'} placeholder="พิมพ์ชื่อตัวละคร">
   <label for="job">อาชีพ</label>${jobSel(m.job)}
-  <label for="cap">Cap (ไม่รู้ก็เว้นไว้ได้)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
+  <label for="cap">Cap (ไม่รู้ก็เว้นไว้ได้)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 546 (= 546 ล้าน)">
   <button class="btn pri" id="savePre">บันทึก</button></div>`;
 }
 function vStatus() {
@@ -422,7 +422,15 @@ document.addEventListener('change', async e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'qp') { qp = e.target.value; const pos = e.target.selectionStart; render(); const n = $('qp'); n.focus(); n.setSelectionRange(pos, pos); }
   if (e.target.id === 'q') { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); }
-  if (e.target.id === 'cap') { const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? Number(d).toLocaleString('en-US') : ''; }
+  if (e.target.id === 'cap') { // keep digits and one dot; 546 = 546 ล้าน (server converts anything under 100,000)
+    const raw = e.target.value.replace(/[^\d.]/g, ''), dot = raw.indexOf('.');
+    const ip = dot < 0 ? raw : raw.slice(0, dot), fp = dot < 0 ? '' : raw.slice(dot + 1).replace(/\./g, '');
+    e.target.value = (ip ? Number(ip).toLocaleString('en-US') : (dot < 0 ? '' : '0')) + (dot < 0 ? '' : '.' + fp);
+    const n = Number(e.target.value.replace(/,/g, '')) || 0;
+    let hint = e.target.parentNode.querySelector('.capHint');
+    if (!hint) { hint = document.createElement('div'); hint.className = 'capHint'; hint.style.cssText = 'font-size:12px;color:var(--mut);margin:-4px 0 8px'; e.target.insertAdjacentElement('afterend', hint); }
+    hint.textContent = n > 0 && n < 1e5 ? '= ' + Math.round(n * 1e6).toLocaleString('en-US') + ' (' + n + ' ล้าน)' : '';
+  }
 });
 function pinBox() {
   const d = document.createElement('div'); d.className = 'dlg';
