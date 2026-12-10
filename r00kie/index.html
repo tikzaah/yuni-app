@@ -84,6 +84,15 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 <script>
 {
 const GAS = 'https://script.google.com/macros/s/AKfycbzwk7Awpm6nxxFuOlPsE_auOIApEPi5ThoQmu52jKcmIX6DnAAtPPvUj2Lt6zB2F6DS0g/exec';
+const PI = 'https://r00kie.washqapp.com';
+const LIFF_ID = '2013101140-b7JsnaZI';
+let BASE = GAS; // the guild server on the Pi when it answers fast, else Google Apps Script
+const piUp = (async () => {
+  try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 1500);
+    const r = await fetch(PI + '/health', {signal: c.signal, cache: 'no-store'}); clearTimeout(t);
+    if (r.ok) BASE = PI + '/exec';
+  } catch (e) { /* Pi offline: stay on Google */ }
+})();
 const JOBS = {
   'สายนักรบ (Warrior)': ['Hero','Paladin','Dark Knight','Dawn Warrior (Soul Master)','Mihile','Aran','Demon Slayer','Demon Avenger','Blaster','Kaiser','Adele','Zero'],
   'สายเวทย์ (Magician)': ['Arch Mage (Fire / Poison)','Arch Mage (Ice / Lightning)','Bishop','Blaze Wizard (Flame Wizard)','Evan','Luminous','Battle Mage','Kanna','Kinesis','Lara','Sia Astelle','Lynn'],
@@ -116,8 +125,12 @@ const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 
 const busy = on => { $('busy').style.display = on ? 'grid' : 'none'; };
 
 async function api(a, data = {}) {
-  const r = await fetch(GAS, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({a, tok: liff.getAccessToken(), ...data})});
-  const j = await r.json();
+  await piUp;
+  const body = JSON.stringify({a, tok: liff.getAccessToken(), ...data});
+  const post = u => fetch(u, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  let j;
+  try { j = await post(BASE); }
+  catch (e) { if (BASE === GAS) throw e; BASE = GAS; j = await post(GAS); } // Pi went down mid-session: switch to Google
   if (j.error) throw new Error(j.error);
   return j;
 }
@@ -424,9 +437,7 @@ function confirmBox(msg, ok) {
 
 (async () => {
   try {
-    const cfg = await (await fetch(GAS + '?a=cfg')).json();
-    if (!cfg.liffId) throw new Error('ยังไม่ได้ตั้งค่า LIFF_ID ในชีต');
-    await liff.init({liffId: cfg.liffId});
+    await liff.init({liffId: LIFF_ID});
     if (!liff.isLoggedIn()) return liff.login({redirectUri: location.href});
     S = await api('state');
     render();
