@@ -32,8 +32,10 @@ h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:700;margi
 .btn.sel{outline:3px solid #fff;outline-offset:2px}
 .btn:disabled{opacity:.5}
 label{display:block;font-size:13.5px;color:var(--mut);margin:14px 0 6px}
-input[type=text],input[type=search],input[inputmode]{width:100%;font:16px "IBM Plex Sans Thai";background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px}
-input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+select,input[type=text],input[type=search],input[inputmode]{width:100%;font:16px "IBM Plex Sans Thai";background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+select option,select optgroup{background:#171c2e;color:#eef0f6}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .box{background:var(--panel);border-radius:16px;padding:14px;margin-top:12px}
 .up{display:flex;gap:12px;align-items:center}
 .up .ci{width:96px;height:96px}
@@ -77,6 +79,13 @@ input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1p
 <script>
 {
 const GAS = 'https://script.google.com/macros/s/AKfycbzwk7Awpm6nxxFuOlPsE_auOIApEPi5ThoQmu52jKcmIX6DnAAtPPvUj2Lt6zB2F6DS0g/exec';
+const JOBS = {
+  'สายนักรบ (Warrior)': ['Hero','Paladin','Dark Knight','Dawn Warrior (Soul Master)','Mihile','Aran','Demon Slayer','Demon Avenger','Blaster','Kaiser','Adele','Zero'],
+  'สายเวทย์ (Magician)': ['Arch Mage (Fire / Poison)','Arch Mage (Ice / Lightning)','Bishop','Blaze Wizard (Flame Wizard)','Evan','Luminous','Battle Mage','Kanna','Kinesis','Lara','Sia Astelle','Lynn'],
+  'สายธนู (Bowman)': ['Bow Master','Marksman (Crossbow Master)','Pathfinder','Wind Archer (Wind Shooter)','Mercedes','Wild Hunter','Kain'],
+  'สายโจร (Thief)': ['Night Lord','Shadower','Dual Blade','Night Walker','Phantom','Xenon','Cadena','Khali','Hoyoung'],
+  'สายโจรสลัด (Pirate)': ['Buccaneer (Viper)','Corsair (Captain)','Cannoneer','Thunder Breaker (Striker)','Shade (Eunwol)','Mechanic','Angelic Buster','Ark','Hayato','Mo Xuan']
+};
 let S = null, view = 'menu', detailId = null, q = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -119,7 +128,7 @@ function vMenu() {
   return `<h1 style="font-size:26px;color:var(--gold)">${esc(S.guild)} · ลงวอร์</h1>
   <p class="mut" style="margin:2px 0 12px">รอบ: <b style="color:var(--ink)">${esc(S.round.label || '-')}</b> · สะดวก ${S.counts.yes} · ลา ${S.counts.no} · ยังไม่ตอบ ${S.counts.pending}</p>
   <div class="me">${pfImg(m, 48)}${m.charImg ? ciImg(m, 48) : ''}<div style="flex:1;overflow:hidden"><h3 style="font-size:17px">${esc(m.charName || 'ยังไม่ได้กรอกตัวละคร')}</h3>
-  <div class="mut">${esc(m.lineName)} · Cap ${m.cap ? fmt(m.cap) : '-'}${m.rank ? ' · อันดับ #' + m.rank : ''}</div></div>${chip(m.pos || 'pending')}</div>
+  <div class="mut">${m.job ? esc(m.job) + ' · ' : ''}${esc(m.lineName)} · Cap ${m.cap ? fmt(m.cap) : '-'}${m.rank ? ' · อันดับ #' + m.rank : ''}</div></div>${chip(m.pos || 'pending')}</div>
   ${!m.cap ? `<div class="alert" style="background:#33260d;border-color:var(--gold)">กรอกชื่อตัวละครกับ Cap ก่อน ถึงจะถูกจัดลงทีม</div>` : ''}
   ${adm && S.alerts.length ? `<div class="alert">${S.alerts.map(esc).join('<br>')}</div>` : ''}
   <div class="tiles">
@@ -141,6 +150,7 @@ function vProfile() {
   <div class="up"><div id="imgPrev">${draftImg ? `<img class="ci" src="${draftImg}" width="96" height="96" alt="">` : ciImg(m, 96)}</div>
    <div style="flex:1"><input type="file" id="file" accept="image/*" hidden><button class="btn" style="margin:0" id="pick">เลือกรูป</button><div class="mut" style="margin-top:6px">รูปจะถูกครอปเป็นสี่เหลี่ยมให้อัตโนมัติ</div></div></div>
   <label for="cn">ชื่อตัวละคร</label><input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" placeholder="เช่น ShadowFang">
+  <label for="job">อาชีพ</label><select id="job"><option value="">เลือกอาชีพ</option>${Object.entries(JOBS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(j => `<option${j === m.job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}${m.job && !Object.values(JOBS).flat().includes(m.job) ? `<option selected>${esc(m.job)}</option>` : ''}</select>
   <label for="cap">Cap (ดาเมจสูงสุดต่อครั้ง)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
   ${m.capPrev ? `<div class="mut" style="margin-top:6px">Cap ก่อนหน้า: ${fmt(m.capPrev)}</div>` : ''}
   <button class="btn pri" id="saveP">บันทึก</button></div>`;
@@ -154,7 +164,7 @@ function vStatus() {
   ${m.status === 'yes' && !m.cap ? '<div class="mut" style="color:var(--gold)">ยังไม่ได้กรอก Cap จะยังไม่ถูกจัดลงทีม</div>' : ''}</div>`;
 }
 const card = m => `<button class="mc" data-det="${esc(m.userId)}"><div class="imgs">${pfImg(m, 30)}${ciImg(m, 40)}</div>
- <div class="nm"><b>${esc(nm(m))}</b><span>${esc(m.lineName)}</span></div><div class="cp">${short(m.cap)}</div></button>`;
+ <div class="nm"><b>${esc(nm(m))}</b><span>${esc(m.job || '-')}</span><span>${esc(m.lineName)}</span></div><div class="cp">${short(m.cap)}</div></button>`;
 const team = () => {
   const by = p => S.members.filter(m => m.pos === p).sort((a, b) => b.cap - a.cap);
   return {buff: by('buff'), boss: by('boss'), reserve: by('reserve')};
@@ -171,7 +181,7 @@ function vMembers() {
   const list = S.members.slice().sort((a, b) => b.cap - a.cap).filter(m => !q || (nm(m) + ' ' + m.lineName).toLowerCase().includes(q.toLowerCase()));
   return top(`สมาชิก ${S.members.length} คน`) + `<input type="search" id="q" placeholder="ค้นหาชื่อตัวละคร / ชื่อไลน์" value="${esc(q)}" style="margin-bottom:10px">
   ${list.map(m => `<button class="mc" data-det="${esc(m.userId)}"><span class="mut" style="width:22px;text-align:right">${m.rank || ''}</span>${pfImg(m, 32)}${ciImg(m, 40)}
-  <div class="nm"><b>${esc(nm(m))}</b><span>${esc(m.lineName)} · ${m.cap ? short(m.cap) : 'ยังไม่กรอก'}</span></div>${chip(m.pos)}</button>`).join('') || '<div class="empty">ไม่พบ</div>'}`;
+  <div class="nm"><b>${esc(nm(m))}</b><span>${m.job ? esc(m.job) + ' · ' : ''}${esc(m.lineName)} · ${m.cap ? short(m.cap) : 'ยังไม่กรอก'}</span></div>${chip(m.pos)}</button>`).join('') || '<div class="empty">ไม่พบ</div>'}`;
 }
 function vDetail() {
   const m = S.members.find(x => x.userId === detailId);
@@ -179,7 +189,7 @@ function vDetail() {
   const diff = m.capPrev && m.cap ? ((m.cap - m.capPrev) / m.capPrev * 100) : 0;
   const ago = m.updatedAt ? Math.floor((Date.now() - m.updatedAt) / 864e5) : null;
   return `<div class="top"><button class="back" data-go="members" aria-label="กลับ">‹</button><h2>สรุปตัวละคร</h2></div>
-  <div class="hero">${m.charImg ? `<img class="ci" src="${esc(m.charImg)}" alt="">` : ''}<div class="ov">${pfImg(m, 46)}<div><h3 style="font-size:21px">${esc(nm(m))}</h3><div style="font-size:14px">ไลน์: ${esc(m.lineName)}</div></div></div></div>
+  <div class="hero">${m.charImg ? `<img class="ci" src="${esc(m.charImg)}" alt="">` : ''}<div class="ov">${pfImg(m, 46)}<div><h3 style="font-size:21px">${esc(nm(m))}</h3><div style="font-size:14px">${m.job ? esc(m.job) + ' · ' : ''}ไลน์: ${esc(m.lineName)}</div></div></div></div>
   <div class="stat2"><div><b>${m.cap ? fmt(m.cap) : '-'}</b><span class="mut">Cap</span></div><div><b>${m.rank ? '#' + m.rank : '-'}</b><span class="mut">อันดับในกิล</span></div></div>
   <div class="box">รอบนี้: ${chip(m.pos)} ${m.buff ? '<span class="chip c-buff" style="margin-left:4px">★ คนแย่งบัฟ</span>' : ''}
   <div class="mut" style="margin-top:6px">${ago === null ? 'ยังไม่เคยอัพเดท Cap' : 'อัพเดท Cap ' + (ago === 0 ? 'วันนี้' : ago + ' วันก่อน')}${m.capPrev ? ` (เดิม ${fmt(m.capPrev)} ${diff >= 0 ? '▲' : '▼'}${Math.abs(diff).toFixed(1)}%)` : ''}</div></div>
@@ -190,7 +200,7 @@ function vBuff() {
   if (!S.me.isAdmin) return top('จัดคนแย่งบัฟ') + '<div class="empty">หัวกิลเท่านั้น</div>';
   const list = S.members.slice().sort((a, b) => (b.buff - a.buff) || (b.cap - a.cap));
   return top('จัดคนแย่งบัฟ ★') + `<p class="mut">เปิดสวิตช์ = แย่งบัฟ (ได้ลงเสมอถ้ากดสะดวก) · ปิด = ตีบอส · ระบบจำไว้ทุกรอบ</p>
-  ${list.map(m => `<div class="tg">${pfImg(m, 30)}<div class="nm" style="flex:1;overflow:hidden"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm(m))}</b><span class="mut">${esc(m.lineName)} · ${short(m.cap)} · ${esc(POS[m.pos])}</span></div>
+  ${list.map(m => `<div class="tg">${pfImg(m, 30)}<div class="nm" style="flex:1;overflow:hidden"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm(m))}</b><span class="mut">${m.job ? esc(m.job) + ' · ' : ''}${esc(m.lineName)} · ${short(m.cap)} · ${esc(POS[m.pos])}</span></div>
   <button class="sw ${m.buff ? 'on' : ''}" data-buff="${esc(m.userId)}" aria-label="แย่งบัฟ ${esc(nm(m))}" aria-pressed="${m.buff}"></button></div>`).join('')}`;
 }
 function vRound() {
@@ -212,7 +222,7 @@ function fit(c, s, w) { s = String(s); if (c.measureText(s).width <= w) return s
 async function drawSummary() {
   await Promise.all([document.fonts.load('700 30px Kanit'), document.fonts.load('400 20px "IBM Plex Sans Thai"'), document.fonts.load('600 20px "IBM Plex Sans Thai"')]).catch(() => {});
   const t = team(), cv = $('cv'), c = cv.getContext('2d');
-  const W = 1600, P = 40, CH = 112, G = 12, HEAD = 150;
+  const W = 1600, P = 40, CH = 120, G = 12, HEAD = 150;
   const lw = 560, rw = W - P * 2 - lw - 24, bw = (rw - G) / 2;
   const leftH = t.buff.length * (CH + G), rightH = Math.ceil(t.boss.length / 2) * (CH + G);
   const resRows = Math.ceil(t.reserve.length / 3), resH = t.reserve.length ? 70 + resRows * (CH + G) : 0;
@@ -234,13 +244,14 @@ async function drawSummary() {
     c.save(); c.beginPath(); c.arc(x + 46, y + CH / 2, 34, 0, Math.PI * 2); c.clip();
     if (pi) c.drawImage(pi, x + 12, y + CH / 2 - 34, 68, 68); else { c.fillStyle = `hsl(${hue(m.lineName)},50%,40%)`; c.fillRect(x + 12, y + 10, 68, 92); }
     c.restore();
-    c.save(); rr(c, x + 88, y + 12, 88, 88, 12); c.clip();
-    if (ci) { const s = Math.min(ci.width, ci.height); c.drawImage(ci, (ci.width - s) / 2, (ci.height - s) / 2, s, s, x + 88, y + 12, 88, 88); } else { c.fillStyle = '#2a3150'; c.fillRect(x + 88, y + 12, 88, 88); }
+    c.save(); rr(c, x + 88, y + 16, 88, 88, 12); c.clip();
+    if (ci) { const s = Math.min(ci.width, ci.height); c.drawImage(ci, (ci.width - s) / 2, (ci.height - s) / 2, s, s, x + 88, y + 16, 88, 88); } else { c.fillStyle = '#2a3150'; c.fillRect(x + 88, y + 16, 88, 88); }
     c.restore();
     const tx = x + 190, tw = w - 200;
-    c.fillStyle = '#eef0f6'; c.font = '600 28px "IBM Plex Sans Thai"'; c.fillText(fit(c, nm(m), tw), tx, y + 40);
-    c.fillStyle = '#9aa3bb'; c.font = '400 21px "IBM Plex Sans Thai"'; c.fillText(fit(c, m.lineName, tw), tx, y + 70);
-    c.fillStyle = accent; c.font = '700 22px Kanit'; c.fillText('Cap ' + fmt(m.cap), tx, y + 98);
+    c.fillStyle = '#eef0f6'; c.font = '600 27px "IBM Plex Sans Thai"'; c.fillText(fit(c, nm(m), tw), tx, y + 36);
+    c.fillStyle = '#cfd5e6'; c.font = '600 19px "IBM Plex Sans Thai"'; c.fillText(fit(c, m.job || '-', tw), tx, y + 63);
+    c.fillStyle = '#9aa3bb'; c.font = '400 18px "IBM Plex Sans Thai"'; c.fillText(fit(c, m.lineName, tw), tx, y + 87);
+    c.fillStyle = accent; c.font = '700 21px Kanit'; c.fillText('Cap ' + fmt(m.cap), tx, y + 110);
   };
   let y0 = HEAD + 10;
   head(P, y0, lw, 'แย่งบัฟ (' + t.buff.length + ')', '#f2b632', '#1a1300');
@@ -288,7 +299,7 @@ document.addEventListener('click', e => {
   if (t.dataset.st) return run('setStatus', {status: t.dataset.st}, t.dataset.st === 'yes' ? 'บันทึก: สะดวก ✓' : 'บันทึก: ลา');
   if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
   if (t.id === 'pick') return $('file').click();
-  if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
+  if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, job: $('job').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
   if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
   if (t.id === 'sendSum') return sendSummary();
 });
