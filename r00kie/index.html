@@ -24,6 +24,11 @@ h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:700;margi
 .c-yes{background:var(--green);color:#04210f}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .tile{border:0;border-radius:14px;padding:16px 8px;background:var(--card);color:var(--ink);font:600 15px "IBM Plex Sans Thai";text-align:center;min-height:84px}
+.war{background:var(--panel);border-radius:14px;padding:10px 14px;margin:6px 0 12px;border-left:5px solid #3a3f55}
+.war.on{border-left-color:var(--green)}
+.war span{display:block;font-size:12.5px;color:var(--mut)}.war b{display:block;font-family:Kanit;font-size:20px;line-height:1.25}.war small{color:var(--mut);font-size:12.5px}
+.stb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.stb .btn{padding:18px 8px;font-size:18px}
+.btn:disabled{opacity:.35}
 .tile b{display:block;font-size:22px;color:var(--gold);line-height:1;margin-bottom:6px}
 .tile.wide{grid-column:1/-1}.tile.adm{background:#33260d;border:1px dashed var(--gold)}
 .alert{background:#3b1416;border:1px solid var(--red);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
@@ -127,19 +132,29 @@ function render() {
   app.innerHTML = V();
   if (view === 'summary') drawSummary();
 }
+function warBar() {
+  const w = S.war || {};
+  return w.open
+    ? `<div class="war on"><span>วอร์นี้สำหรับ</span><b>${esc(w.weekend ? w.todayLabel : (S.round.label || w.todayLabel))}</b><small>สะดวก ${S.counts.yes} · ลา ${S.counts.no} · ยังไม่ตอบ ${S.counts.pending}${w.anyday && !w.weekend ? ' · โหมดทดสอบ' : ''}</small></div>`
+    : `<div class="war"><span>วอร์ถัดไป</span><b>${esc(w.nextLabel || '')}</b><small>กดสะดวก/ไม่สะดวกได้เฉพาะวันเสาร์-อาทิตย์</small></div>`;
+}
+function stBtns(m) {
+  const off = !(S.war || {}).open;
+  return `<div class="stb"><button class="btn ok ${m.status === 'yes' && !off ? 'sel' : ''}" data-st="yes" ${off ? 'disabled' : ''}>✓ สะดวก</button><button class="btn ${m.status === 'no' && !off ? 'sel' : ''}" data-st="no" ${off ? 'disabled' : ''}>✕ ไม่สะดวก</button></div>`;
+}
 function vMenu() {
   const m = me(), adm = S.me.isAdmin;
   return `<h1 style="font-size:26px;color:var(--gold)">${esc(S.guild)} · ลงวอร์</h1>
-  <p class="mut" style="margin:2px 0 12px">รอบ: <b style="color:var(--ink)">${esc(S.round.label || '-')}</b> · สะดวก ${S.counts.yes} · ลา ${S.counts.no} · ยังไม่ตอบ ${S.counts.pending}</p>
+  ${warBar()}
   <div class="me">${pfImg(m, 48)}${ciSrc(m) ? ciImg(m, 48) : ''}<div style="flex:1;overflow:hidden"><h3 style="font-size:17px">${esc(m.charName || 'ยังไม่ได้กรอกตัวละคร')}</h3>
   <div class="mut">${m.job ? esc(m.job) + ' · ' : ''}${esc(m.lineName)} · Cap ${m.cap ? fmt(m.cap) : '-'}${m.rank ? ' · อันดับ #' + m.rank : ''}</div></div>${chip(m.pos || 'pending')}</div>
+  ${stBtns(m)}
   ${!m.cap ? `<div class="alert" style="background:#33260d;border-color:var(--gold)">กรอกชื่อตัวละครกับ Cap ก่อน ถึงจะถูกจัดลงทีม</div>` : ''}
   ${adm && S.alerts.length ? `<div class="alert">${S.alerts.map(esc).join('<br>')}</div>` : ''}
   <div class="tiles">
    <button class="tile" data-go="profile"><b>✎</b>ตัวละคร / Cap</button>
-   <button class="tile" data-go="status"><b>✓</b>สะดวก / ลา</button>
    <button class="tile" data-go="roster"><b>⚔</b>ดูคนลงวอร์</button>
-   <button class="tile" data-go="summary"><b>▣</b>ส่งรูปสรุป</button>
+   <button class="tile wide" data-go="summary"><b>▣</b>ส่งรูปสรุปเข้ากลุ่ม</button>
    <button class="tile wide" data-go="members"><b>☰</b>ดูสมาชิก (${S.members.length} คน)</button>
    <button class="tile adm ${adm ? '' : 'wide'}" id="openBuff"><b>★</b>จัดตำแหน่ง (ใส่ PIN)</button>
    ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button>` : ''}
