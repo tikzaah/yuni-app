@@ -87,6 +87,8 @@ const JOBS = {
   'สายโจรสลัด (Pirate)': ['Buccaneer (Viper)','Corsair (Captain)','Cannoneer','Thunder Breaker (Striker)','Shade (Eunwol)','Mechanic','Angelic Buster','Ark','Hayato','Mo Xuan']
 };
 let PIN = '';
+const ROSTER = [{"n": "Sushihiro", "j": "Phantom", "a": "av/00.png"}, {"n": "Penheretoo", "j": "Phantom", "a": "av/01.png"}, {"n": "อิโนอูเอ๊ะ", "j": "Bishop", "a": "av/02.png"}, {"n": "Mcooper", "j": "Dark Knight", "a": "av/03.png"}, {"n": "Ponto11TH", "j": "Paladin", "a": "av/04.png"}, {"n": "RaysT", "j": "Hero", "a": "av/05.png"}, {"n": "เต้าหู้ปลา", "j": "Mercedes", "a": "av/06.png"}, {"n": "illumiKWANG", "j": "Lynn", "a": "av/07.png"}, {"n": "TamakiS", "j": "Paladin", "a": "av/08.png"}, {"n": "สาวรัสเซีย", "j": "Thunder Breaker (Striker)", "a": "av/09.png"}, {"n": "Matsuris", "j": "Paladin", "a": "av/10.png"}, {"n": "Marilyn", "j": "Cadena", "a": "av/11.png"}, {"n": "Iveosezl", "j": "Lynn", "a": "av/12.png"}, {"n": "EinzFox", "j": "Hayato", "a": "av/13.png"}, {"n": "kukarider", "j": "Paladin", "a": "av/14.png"}, {"n": "ยำกาแฟ", "j": "Shadower", "a": "av/15.png"}, {"n": "กะปอมครับ", "j": "Evan", "a": "av/16.png"}, {"n": "TheDarkSc", "j": "Hero", "a": "av/17.png"}, {"n": "4mEd", "j": "Night Lord", "a": "av/18.png"}, {"n": "จิ้มแจ่ว", "j": "Angelic Buster", "a": "av/19.png"}, {"n": "MenPreawNah", "j": "Blaster", "a": "av/20.png"}, {"n": "Maleficz", "j": "Dual Blade", "a": "av/21.png"}, {"n": "Shaykin", "j": "Kaiser", "a": "av/22.png"}, {"n": "AsiomQ", "j": "Mechanic", "a": "av/23.png"}, {"n": "Boruto9", "j": "Hayato", "a": "av/24.png"}, {"n": "Xaouuuuuu", "j": "Arch Mage (Ice / Lightning)", "a": "av/25.png"}, {"n": "Grillmer", "j": "Demon Avenger", "a": "av/26.png"}, {"n": "×AraiNA×", "j": "Arch Mage (Ice / Lightning)", "a": "av/27.png"}, {"n": "GamBlernight", "j": "Arch Mage (Ice / Lightning)", "a": "av/28.png"}, {"n": "โพลาลอย", "j": "Shadower", "a": "av/29.png"}, {"n": "Art3misia", "j": "Sia Astelle", "a": "av/30.png"}, {"n": "Pookosic07", "j": "Arch Mage (Ice / Lightning)", "a": "av/31.png"}, {"n": "Firianore", "j": "Arch Mage (Fire / Poison)", "a": "av/32.png"}, {"n": "MoshiXD", "j": "Wild Hunter", "a": "av/33.png"}, {"n": "Turtle777", "j": "Arch Mage (Ice / Lightning)", "a": "av/34.png"}, {"n": "ErelTk", "j": "Hayato", "a": "av/35.png"}, {"n": "Maekoum", "j": "Dark Knight", "a": "av/36.png"}, {"n": "แง๊ะๆ", "j": "Dark Knight", "a": "av/37.png"}, {"n": "PPasawatt", "j": "Kanna", "a": "av/38.png"}, {"n": "Yomigohime", "j": "Lara", "a": "av/39.png"}, {"n": "ŚɛcʀɛT", "j": "Cadena", "a": "av/40.png"}, {"n": "Combusion", "j": "Blaze Wizard (Flame Wizard)", "a": "av/41.png"}, {"n": "Virunn", "j": "Sia Astelle", "a": "av/42.png"}, {"n": "Kabimaruno", "j": "Angelic Buster", "a": "av/43.png"}, {"n": "ọKhêaw", "j": "Arch Mage (Ice / Lightning)", "a": "av/44.png"}, {"n": "Høn3y", "j": "Phantom", "a": "av/45.png"}, {"n": "Mifune88", "j": "Hayato", "a": "av/46.png"}, {"n": "Noobless45", "j": "Shadower", "a": "av/47.png"}, {"n": "Mamuwazalien", "j": "Hayato", "a": "av/48.png"}, {"n": "Visaa", "j": "Lynn", "a": "av/49.png"}];
+const findR = n => ROSTER.find(r => r.n === n);
 let S = null, view = 'menu', detailId = null, q = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -97,7 +99,8 @@ const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCod
 const nm = m => m.charName || m.lineName || '?';
 const pfImg = (m, size) => m.pic ? `<img class="pf" src="${esc(m.pic)}" width="${size}" height="${size}" alt="">`
   : `<div class="pf" style="width:${size}px;height:${size}px;background:hsl(${hue(m.lineName)},50%,40%)">${esc((m.lineName || '?').slice(0, 1))}</div>`;
-const ciImg = (m, size) => m.charImg ? `<img class="ci" src="${esc(m.charImg)}" width="${size}" height="${size}" alt="">`
+const ciSrc = m => m.charImg || (findR(m.charName) || {}).a || '';
+const ciImg = (m, size) => ciSrc(m) ? `<img class="ci" src="${esc(ciSrc(m))}" width="${size}" height="${size}" alt="">`
   : `<div class="ci" style="width:${size}px;height:${size}px;display:grid;place-items:center;color:var(--mut);font-size:11px">ไม่มีรูป</div>`;
 const chip = p => `<span class="chip c-${esc(p)}">${esc(POS[p] || p)}</span>`;
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2600); };
@@ -128,7 +131,7 @@ function vMenu() {
   const m = me(), adm = S.me.isAdmin;
   return `<h1 style="font-size:26px;color:var(--gold)">${esc(S.guild)} · ลงวอร์</h1>
   <p class="mut" style="margin:2px 0 12px">รอบ: <b style="color:var(--ink)">${esc(S.round.label || '-')}</b> · สะดวก ${S.counts.yes} · ลา ${S.counts.no} · ยังไม่ตอบ ${S.counts.pending}</p>
-  <div class="me">${pfImg(m, 48)}${m.charImg ? ciImg(m, 48) : ''}<div style="flex:1;overflow:hidden"><h3 style="font-size:17px">${esc(m.charName || 'ยังไม่ได้กรอกตัวละคร')}</h3>
+  <div class="me">${pfImg(m, 48)}${ciSrc(m) ? ciImg(m, 48) : ''}<div style="flex:1;overflow:hidden"><h3 style="font-size:17px">${esc(m.charName || 'ยังไม่ได้กรอกตัวละคร')}</h3>
   <div class="mut">${m.job ? esc(m.job) + ' · ' : ''}${esc(m.lineName)} · Cap ${m.cap ? fmt(m.cap) : '-'}${m.rank ? ' · อันดับ #' + m.rank : ''}</div></div>${chip(m.pos || 'pending')}</div>
   ${!m.cap ? `<div class="alert" style="background:#33260d;border-color:var(--gold)">กรอกชื่อตัวละครกับ Cap ก่อน ถึงจะถูกจัดลงทีม</div>` : ''}
   ${adm && S.alerts.length ? `<div class="alert">${S.alerts.map(esc).join('<br>')}</div>` : ''}
@@ -151,8 +154,15 @@ function vProfile() {
   <label>รูปตัวละคร</label>
   <div class="up"><div id="imgPrev">${draftImg ? `<img class="ci" src="${draftImg}" width="96" height="96" alt="">` : ciImg(m, 96)}</div>
    <div style="flex:1"><input type="file" id="file" accept="image/*" hidden><button class="btn" style="margin:0" id="pick">เลือกรูป</button><div class="mut" style="margin-top:6px">รูปจะถูกครอปเป็นสี่เหลี่ยมให้อัตโนมัติ</div></div></div>
-  <label for="cn">ชื่อตัวละคร</label><input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" placeholder="เช่น ShadowFang">
-  <label for="job">อาชีพ</label><select id="job"><option value="">เลือกอาชีพ</option>${Object.entries(JOBS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(j => `<option${j === m.job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}${m.job && !Object.values(JOBS).flat().includes(m.job) ? `<option selected>${esc(m.job)}</option>` : ''}</select>
+  <label for="cnSel">ชื่อตัวละคร</label>${(() => {
+    const taken = {}; S.members.forEach(x => { if (x.charName && x.userId !== m.userId) taken[x.charName] = x.lineName; });
+    const known = !m.charName || findR(m.charName);
+    const opts = ROSTER.slice().sort((a, b) => a.n.localeCompare(b.n, 'th', {sensitivity: 'base'}))
+      .map(r => `<option value="${esc(r.n)}"${r.n === m.charName ? ' selected' : ''}>${esc(r.n)}${taken[r.n] ? ' (ใช้แล้ว: ' + esc(taken[r.n]) + ')' : ''}</option>`).join('');
+    return `<select id="cnSel"><option value="">เลือกชื่อตัวละคร</option>${opts}<option value="__new"${known ? '' : ' selected'}>＋ ไม่มีในรายชื่อ (พิมพ์ชื่อใหม่)</option></select>
+    <input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" placeholder="พิมพ์ชื่อตัวละคร" style="margin-top:8px;${known ? 'display:none' : ''}">`;
+  })()}
+  <label for="job">อาชีพ <span id="jobHint" style="font-size:12px"></span></label><select id="job"><option value="">เลือกอาชีพ</option>${Object.entries(JOBS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(j => `<option${j === m.job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}${m.job && !Object.values(JOBS).flat().includes(m.job) ? `<option selected>${esc(m.job)}</option>` : ''}</select>
   <label for="cap">Cap (ดาเมจสูงสุดต่อครั้ง)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
   ${m.capPrev ? `<div class="mut" style="margin-top:6px">Cap ก่อนหน้า: ${fmt(m.capPrev)}</div>` : ''}
   <button class="btn pri" id="saveP">บันทึก</button></div>`;
@@ -191,7 +201,7 @@ function vDetail() {
   const diff = m.capPrev && m.cap ? ((m.cap - m.capPrev) / m.capPrev * 100) : 0;
   const ago = m.updatedAt ? Math.floor((Date.now() - m.updatedAt) / 864e5) : null;
   return `<div class="top"><button class="back" data-go="members" aria-label="กลับ">‹</button><h2>สรุปตัวละคร</h2></div>
-  <div class="hero">${m.charImg ? `<img class="ci" src="${esc(m.charImg)}" alt="">` : ''}<div class="ov">${pfImg(m, 46)}<div><h3 style="font-size:21px">${esc(nm(m))}</h3><div style="font-size:14px">${m.job ? esc(m.job) + ' · ' : ''}ไลน์: ${esc(m.lineName)}</div></div></div></div>
+  <div class="hero">${ciSrc(m) ? `<img class="ci" src="${esc(ciSrc(m))}" alt="">` : ''}<div class="ov">${pfImg(m, 46)}<div><h3 style="font-size:21px">${esc(nm(m))}</h3><div style="font-size:14px">${m.job ? esc(m.job) + ' · ' : ''}ไลน์: ${esc(m.lineName)}</div></div></div></div>
   <div class="stat2"><div><b>${m.cap ? fmt(m.cap) : '-'}</b><span class="mut">Cap</span></div><div><b>${m.rank ? '#' + m.rank : '-'}</b><span class="mut">อันดับในกิล</span></div></div>
   <div class="box">รอบนี้: ${chip(m.pos)} ${m.buff ? '<span class="chip c-buff" style="margin-left:4px">★ คนแย่งบัฟ</span>' : ''}
   <div class="mut" style="margin-top:6px">${ago === null ? 'ยังไม่เคยอัพเดท Cap' : 'อัพเดท Cap ' + (ago === 0 ? 'วันนี้' : ago + ' วันก่อน')}${m.capPrev ? ` (เดิม ${fmt(m.capPrev)} ${diff >= 0 ? '▲' : '▼'}${Math.abs(diff).toFixed(1)}%)` : ''}</div></div>
@@ -238,7 +248,7 @@ async function drawSummary() {
   const now = new Date(); c.textAlign = 'right'; c.font = '400 22px "IBM Plex Sans Thai"'; c.fillStyle = '#9aa3bb';
   c.fillText('สรุป ' + now.getDate() + '/' + (now.getMonth() + 1) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), W - P, 124); c.textAlign = 'left';
   const imgs = {};
-  await Promise.all([...t.buff, ...t.boss, ...t.reserve].map(async m => { imgs[m.userId] = [await loadImg(m.pic), await loadImg(m.charImg)]; }));
+  await Promise.all([...t.buff, ...t.boss, ...t.reserve].map(async m => { imgs[m.userId] = [await loadImg(m.pic), await loadImg(ciSrc(m))]; }));
   const head = (x, y, w, txt, col, ink) => { c.fillStyle = col; rr(c, x, y, w, 46, 12); c.fill(); c.fillStyle = ink; c.font = '700 26px Kanit'; c.textAlign = 'center'; c.fillText(txt, x + w / 2, y + 33); c.textAlign = 'left'; };
   const drawCard = (m, x, y, w, accent) => {
     c.fillStyle = 'rgba(11,15,28,.85)'; rr(c, x, y, w, CH, 16); c.fill(); c.strokeStyle = '#2a3150'; c.lineWidth = 2; c.stroke();
@@ -306,7 +316,23 @@ document.addEventListener('click', e => {
   if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
   if (t.id === 'sendSum') return sendSummary();
 });
-document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files[0]) pickImage(e.target.files[0]); });
+document.addEventListener('change', async e => {
+  if (e.target.id === 'file' && e.target.files[0]) return pickImage(e.target.files[0]);
+  if (e.target.id === 'cnSel') {
+    const v = e.target.value, cn = $('cn');
+    if (v === '__new') { cn.style.display = ''; cn.value = ''; cn.focus(); return; }
+    cn.style.display = 'none'; cn.value = v;
+    const r = findR(v); if (!r) return;
+    $('job').value = r.j; $('jobHint').textContent = '(เดาจากรูป ถ้าผิดเลือกใหม่ได้)';
+    if (!draftImg && !me().charImg) {
+      const img = await loadImg(r.a); if (!img) return;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 200;
+      const s = Math.min(img.width, img.height), c2 = cv.getContext('2d'); c2.imageSmoothingQuality = 'high';
+      c2.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 200, 200);
+      draftImg = cv.toDataURL('image/jpeg', .85); $('imgPrev').innerHTML = `<img class="ci" src="${draftImg}" width="96" height="96" alt="">`;
+    }
+  }
+});
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); }
   if (e.target.id === 'cap') { const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? Number(d).toLocaleString('en-US') : ''; }
