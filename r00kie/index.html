@@ -104,7 +104,11 @@ const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCod
 const nm = m => m.charName || m.lineName || '?';
 const pfImg = (m, size) => m.pic ? `<img class="pf" src="${esc(m.pic)}" width="${size}" height="${size}" alt="">`
   : `<div class="pf" style="width:${size}px;height:${size}px;background:hsl(${hue(m.lineName)},50%,40%)">${esc((m.lineName || '?').slice(0, 1))}</div>`;
-const ciSrc = m => m.charImg || (findR(m.charName) || {}).a || '';
+const JOB_AV = {}; ROSTER.forEach(r => { if (!JOB_AV[r.j]) JOB_AV[r.j] = r.a; });
+const LINE_COL = {'สายนักรบ (Warrior)': '#b4462f', 'สายเวทย์ (Magician)': '#5b4bc4', 'สายธนู (Bowman)': '#2f8f4e', 'สายโจร (Thief)': '#3d3f52', 'สายโจรสลัด (Pirate)': '#1f6fa8'};
+const jobBadge = j => { const g = Object.keys(JOBS).find(k => JOBS[k].includes(j)); const ab = j.replace(/\(.*\)/, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${LINE_COL[g] || '#444a63'}"/><text x="50" y="62" font-family="Arial,sans-serif" font-weight="700" font-size="${ab.length > 2 ? 30 : 38}" fill="#fff" text-anchor="middle">${ab}</text></svg>`); };
+const ciSrc = m => m.charImg || (findR(m.charName) || {}).a || (m.job ? JOB_AV[m.job] || jobBadge(m.job) : '');
 const ciImg = (m, size) => ciSrc(m) ? `<img class="ci" src="${esc(ciSrc(m))}" width="${size}" height="${size}" alt="">`
   : `<div class="ci" style="width:${size}px;height:${size}px;display:grid;place-items:center;color:var(--mut);font-size:11px">ไม่มีรูป</div>`;
 const chip = p => `<span class="chip c-${esc(p)}">${esc(POS[p] || p)}</span>`;
@@ -128,7 +132,7 @@ const top = t => `<div class="top"><button class="back" data-go="menu" aria-labe
 
 function render() {
   const app = $('app');
-  const V = {menu: vMenu, profile: vProfile, status: vStatus, roster: vRoster, members: vMembers, detail: vDetail, buff: vBuff, round: vRound, summary: vSummary}[view] || vMenu;
+  const V = {menu: vMenu, profile: vProfile, status: vStatus, roster: vRoster, members: vMembers, detail: vDetail, buff: vBuff, round: vRound, summary: vSummary, pre: vPre, preEdit: vPreEdit}[view] || vMenu;
   app.innerHTML = V();
   if (view === 'summary') drawSummary();
 }
@@ -157,31 +161,64 @@ function vMenu() {
    <button class="tile wide" data-go="summary"><b>▣</b>ส่งรูปสรุปเข้ากลุ่ม</button>
    <button class="tile wide" data-go="members"><b>☰</b>ดูสมาชิก (${S.members.length} คน)</button>
    <button class="tile adm ${adm ? '' : 'wide'}" id="openBuff"><b>★</b>จัดตำแหน่ง (ใส่ PIN)</button>
-   ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button>` : ''}
+   ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button><button class="tile adm wide" data-go="pre"><b>✚</b>ลงข้อมูลแทนสมาชิก</button>` : ''}
   </div>
   ${!S.me.adminSet ? `<p class="mut" style="margin-top:14px">ยังไม่มีแอดมิน: พิมพ์ <b>#แอดมิน รหัส</b> ในแชทกับบอท</p>` : ''}`;
 }
 let draftImg = null;
+function jobSel(job) {
+  const all = Object.values(JOBS).flat(), other = job && !all.includes(job);
+  return `<select id="job"><option value="">เลือกอาชีพ</option>${Object.entries(JOBS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(j => `<option${j === job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}<option value="__new"${other ? ' selected' : ''}>＋ ไม่มีในรายการ (พิมพ์เอง)</option></select>
+  <input type="text" id="jobTxt" maxlength="40" placeholder="พิมพ์ชื่ออาชีพ" value="${other ? esc(job) : ''}" style="margin-top:8px;${other ? '' : 'display:none'}">`;
+}
+const imgBox = m => `<label>รูปตัวละคร</label>
+  <div class="up"><div id="imgPrev">${draftImg ? `<img class="ci" src="${draftImg}" width="96" height="96" alt="">` : ciImg(m, 96)}</div>
+   <div style="flex:1"><input type="file" id="file" accept="image/*" hidden><button class="btn" style="margin:0" id="pick">เลือกรูป</button><div class="mut" style="margin-top:6px">ไม่ใส่ก็ได้ ระบบใช้รูปประจำอาชีพให้</div></div></div>`;
 function vProfile() {
   const m = me();
   return top('ตัวละคร / Cap') + `<div class="box">
   <div class="mut">ชื่อไลน์: ${esc(m.lineName)} (ดึงจากไลน์อัตโนมัติ)</div>
-  <label>รูปตัวละคร</label>
-  <div class="up"><div id="imgPrev">${draftImg ? `<img class="ci" src="${draftImg}" width="96" height="96" alt="">` : ciImg(m, 96)}</div>
-   <div style="flex:1"><input type="file" id="file" accept="image/*" hidden><button class="btn" style="margin:0" id="pick">เลือกรูป</button><div class="mut" style="margin-top:6px">รูปจะถูกครอปเป็นสี่เหลี่ยมให้อัตโนมัติ</div></div></div>
+  ${imgBox(m)}
   <label for="cnSel">ชื่อตัวละคร</label>${(() => {
-    const taken = {}; S.members.forEach(x => { if (x.charName && x.userId !== m.userId) taken[x.charName] = x.lineName; });
+    const tag = {}; S.members.forEach(x => { if (x.charName && x.userId !== m.userId) tag[x.charName] = x.pre ? ' (มีข้อมูลรอยืนยัน)' : ' (ใช้แล้ว: ' + x.lineName + ')'; });
     const known = !m.charName || findR(m.charName);
     const opts = ROSTER.slice().sort((a, b) => a.n.localeCompare(b.n, 'th', {sensitivity: 'base'}))
-      .map(r => `<option value="${esc(r.n)}"${r.n === m.charName ? ' selected' : ''}>${esc(r.n)}${taken[r.n] ? ' (ใช้แล้ว: ' + esc(taken[r.n]) + ')' : ''}</option>`).join('');
+      .map(r => `<option value="${esc(r.n)}"${r.n === m.charName ? ' selected' : ''}>${esc(r.n + (tag[r.n] || ''))}</option>`).join('');
     return `<select id="cnSel"><option value="">เลือกชื่อตัวละคร</option>${opts}<option value="__new"${known ? '' : ' selected'}>＋ ไม่มีในรายชื่อ (พิมพ์ชื่อใหม่)</option></select>
     <input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" placeholder="พิมพ์ชื่อตัวละคร" style="margin-top:8px;${known ? 'display:none' : ''}">`;
   })()}
-  <label for="job">อาชีพ <span id="jobHint" style="font-size:12px"></span></label><select id="job"><option value="">เลือกอาชีพ</option>${Object.entries(JOBS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(j => `<option${j === m.job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}<option value="__new"${m.job && !Object.values(JOBS).flat().includes(m.job) ? ' selected' : ''}>＋ ไม่มีในรายการ (พิมพ์เอง)</option></select>
-  <input type="text" id="jobTxt" maxlength="40" placeholder="พิมพ์ชื่ออาชีพ" value="${m.job && !Object.values(JOBS).flat().includes(m.job) ? esc(m.job) : ''}" style="margin-top:8px;${m.job && !Object.values(JOBS).flat().includes(m.job) ? '' : 'display:none'}">
+  <label for="job">อาชีพ <span id="jobHint" style="font-size:12px"></span></label>${jobSel(m.job)}
   <label for="cap">Cap (ดาเมจสูงสุดต่อครั้ง)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
   ${m.capPrev ? `<div class="mut" style="margin-top:6px">Cap ก่อนหน้า: ${fmt(m.capPrev)}</div>` : ''}
-  <button class="btn pri" id="saveP">บันทึก</button></div>`;
+  <button class="btn pri" id="saveP">บันทึก (ยืนยันว่าเป็นตัวละครของฉัน)</button></div>`;
+}
+let preName = null, qp = '';
+function preList() {
+  const names = new Map();
+  ROSTER.forEach(r => names.set(r.n, null));
+  S.members.forEach(m => { if (m.charName) names.set(m.charName, m); });
+  return [...names].map(([n, m]) => ({n, m})).sort((a, b) => a.n.localeCompare(b.n, 'th', {sensitivity: 'base'}));
+}
+function vPre() {
+  if (!S.me.isAdmin) return top('ลงข้อมูลแทน') + '<div class="empty">แอดมินเท่านั้น</div>';
+  const list = preList().filter(x => !qp || x.n.toLowerCase().includes(qp.toLowerCase()));
+  const done = preList().filter(x => x.m && !x.m.pre).length, pre = preList().filter(x => x.m && x.m.pre).length;
+  return top('ลงข้อมูลแทนสมาชิก') + `<p class="mut">ยืนยันตัวตนแล้ว ${done} · ลงแทนไว้รอยืนยัน ${pre} · กดชื่อเพื่อกรอก/แก้ ข้อมูลที่ลงแทนไม่ผูกกับไลน์ของคุณ</p>
+  <input type="search" id="qp" placeholder="ค้นหาชื่อตัวละคร" value="${esc(qp)}" style="margin-bottom:10px">
+  <button class="mc" data-pre="__new" style="justify-content:center;font-weight:600">＋ เพิ่มตัวละครที่ไม่มีในรายชื่อ</button>
+  ${list.map(({n, m}) => { const x = m || {charName: n, lineName: ''}; const st = !m ? ['ยังไม่มีข้อมูล', 'c-pending'] : m.pre ? ['รอยืนยัน', 'c-reserve'] : ['ยืนยันแล้ว', 'c-yes'];
+    return `<button class="mc" data-pre="${esc(n)}">${ciImg(x, 40)}<div class="nm"><b>${esc(n)}</b><span>${m ? (m.job ? esc(m.job) + ' · ' : '') + (m.cap ? short(m.cap) : 'ไม่มี Cap') + (m.pre ? '' : ' · ' + esc(m.lineName)) : esc((findR(n) || {}).j || '')}</span></div><span class="chip ${st[1]}">${st[0]}</span></button>`; }).join('')}`;
+}
+function vPreEdit() {
+  const isNew = preName === '__new';
+  const m = isNew ? {charName: '', job: '', cap: 0} : (S.members.find(x => x.charName === preName) || {charName: preName, job: (findR(preName) || {}).j || '', cap: 0});
+  return `<div class="top"><button class="back" data-go="pre" aria-label="กลับ">‹</button><h2>${isNew ? 'เพิ่มตัวละคร' : esc(preName)}</h2></div><div class="box">
+  ${m.userId && !m.pre ? `<div class="alert" style="margin:0 0 6px;background:#0f2f1c;border-color:var(--green)">เจ้าของยืนยันแล้ว: ${esc(m.lineName)} · แอดมินแก้ข้อมูลได้</div>` : '<div class="mut">ข้อมูลนี้จะรอให้เจ้าของตัวละครมายืนยันเองในเมนู</div>'}
+  ${imgBox(m)}
+  <label for="cn">ชื่อตัวละคร</label><input type="text" id="cn" maxlength="40" value="${esc(m.charName)}" ${isNew ? '' : 'readonly style="opacity:.7"'} placeholder="พิมพ์ชื่อตัวละคร">
+  <label for="job">อาชีพ</label>${jobSel(m.job)}
+  <label for="cap">Cap (ไม่รู้ก็เว้นไว้ได้)</label><input id="cap" inputmode="numeric" value="${m.cap ? fmt(m.cap) : ''}" placeholder="เช่น 1,284,500">
+  <button class="btn pri" id="savePre">บันทึก</button></div>`;
 }
 function vStatus() {
   const m = me();
@@ -327,6 +364,8 @@ document.addEventListener('click', e => {
   if (t.dataset.st) return run('setStatus', {status: t.dataset.st}, t.dataset.st === 'yes' ? 'บันทึก: สะดวก ✓' : 'บันทึก: ลา');
   if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff, pin: PIN}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
   if (t.id === 'openBuff') return (S.me.isAdmin || PIN) ? go('buff') : pinBox();
+  if (t.dataset.pre) { preName = t.dataset.pre; draftImg = null; return go('preEdit'); }
+  if (t.id === 'savePre') { const jv = $('job').value === '__new' ? $('jobTxt').value : $('job').value; return run('adminSaveChar', {charName: $('cn').value, job: jv, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('pre'); } }); }
   if (t.id === 'pick') return $('file').click();
   if (t.id === 'saveP') return run('saveProfile', {charName: $('cn').value, job: $('job').value === '__new' ? $('jobTxt').value : $('job').value, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('menu'); } });
   if (t.id === 'doRound') { const l = $('rl').value.trim(); if (!l) return toast('ใส่ชื่อรอบก่อน'); return confirmBox('เปิดรอบ "' + l + '" ? ทุกคนต้องกดสะดวกใหม่', () => run('newRound', {label: l}, 'เปิดรอบใหม่แล้ว').then(r => r && go('menu'))); }
@@ -339,6 +378,14 @@ document.addEventListener('change', async e => {
     const v = e.target.value, cn = $('cn');
     if (v === '__new') { cn.style.display = ''; cn.value = ''; cn.focus(); return; }
     cn.style.display = 'none'; cn.value = v;
+    const pr = S.members.find(x => x.pre && x.charName === v);
+    if (pr) {
+      if (pr.cap) $('cap').value = fmt(pr.cap);
+      if (pr.job) { const all = Object.values(JOBS).flat(); $('job').value = all.includes(pr.job) ? pr.job : '__new'; $('jobTxt').value = all.includes(pr.job) ? '' : pr.job; $('jobTxt').style.display = all.includes(pr.job) ? 'none' : ''; }
+      $('jobHint').textContent = '(แอดมินลงไว้ให้ ตรวจแล้วกดบันทึก)';
+      if (!draftImg && pr.charImg) $('imgPrev').innerHTML = `<img class="ci" src="${esc(pr.charImg)}" width="96" height="96" alt="">`;
+      return;
+    }
     const r = findR(v); if (!r) return;
     $('job').value = r.j; $('jobTxt').style.display = 'none'; $('jobHint').textContent = '(เดาจากรูป ถ้าผิดเลือกใหม่ได้)';
     if (!draftImg && !me().charImg) {
@@ -351,6 +398,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'qp') { qp = e.target.value; const pos = e.target.selectionStart; render(); const n = $('qp'); n.focus(); n.setSelectionRange(pos, pos); }
   if (e.target.id === 'q') { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); }
   if (e.target.id === 'cap') { const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? Number(d).toLocaleString('en-US') : ''; }
 });
