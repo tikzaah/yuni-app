@@ -242,10 +242,11 @@ function vPreEdit() {
   <button class="btn pri" id="savePre">บันทึก</button></div>`;
 }
 function vStatus() {
-  const m = me();
+  const m = me(), off = !(S.war || {}).open;
   return top('สะดวก / ลา') + `<p class="mut">รอบ: <b style="color:var(--ink)">${esc(S.round.label || '-')}</b></p>
-  <button class="btn ok big ${m.status === 'yes' ? 'sel' : ''}" data-st="yes">✓ สะดวก ลงวอร์</button>
-  <button class="btn big ${m.status === 'no' ? 'sel' : ''}" data-st="no">✕ ไม่สะดวก (ลา)</button>
+  ${off ? '<div class="mut" style="color:var(--gold)">กดสะดวก/ไม่สะดวกได้เฉพาะวันเสาร์-อาทิตย์</div>' : ''}
+  <button class="btn ok big ${m.status === 'yes' && !off ? 'sel' : ''}" data-st="yes" ${off ? 'disabled' : ''}>✓ สะดวก ลงวอร์</button>
+  <button class="btn big ${m.status === 'no' && !off ? 'sel' : ''}" data-st="no" ${off ? 'disabled' : ''}>✕ ไม่สะดวก (ลา)</button>
   <div class="box">ตอนนี้คุณ: ${chip(m.pos || 'pending')}<div class="mut" style="margin-top:6px">ตอบแล้ว ${S.counts.yes + S.counts.no}/${S.counts.total} · สะดวก ${S.counts.yes} · ลา ${S.counts.no}</div>
   ${m.status === 'yes' && !m.cap ? '<div class="mut" style="color:var(--gold)">ยังไม่ได้กรอก Cap จะยังไม่ถูกจัดลงทีม</div>' : ''}</div>`;
 }
