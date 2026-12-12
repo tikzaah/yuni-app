@@ -383,7 +383,10 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.go) return go(t.dataset.go);
   if (t.dataset.det) { detailId = t.dataset.det; return go('detail'); }
-  if (t.dataset.st) return run('setStatus', {status: t.dataset.st}, t.dataset.st === 'yes' ? 'บันทึก: สะดวก ✓' : 'บันทึก: ลา');
+  if (t.dataset.st) return run('setStatus', {status: t.dataset.st}, t.dataset.st === 'yes' ? 'บันทึก: สะดวก ✓' : 'บันทึก: ลา').then(r => {
+    const me = r && S.members.find(m => m.userId === S.me.userId);
+    if (me && !(me.charName && me.cap > 0)) { go('profile'); toast('บันทึกแล้ว · กรอกตัวละคร/Cap ก่อนนะ จึงจะถูกจัดลงทีม'); } // no character yet: open the update page
+  });
   if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff, pin: PIN}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
   if (t.id === 'openBuff') return (S.me.isAdmin || PIN) ? go('buff') : pinBox();
   if (t.dataset.pre) { preName = t.dataset.pre; draftImg = null; return go('preEdit'); }
