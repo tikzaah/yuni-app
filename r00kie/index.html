@@ -86,6 +86,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 const GAS = 'https://script.google.com/macros/s/AKfycbzwk7Awpm6nxxFuOlPsE_auOIApEPi5ThoQmu52jKcmIX6DnAAtPPvUj2Lt6zB2F6DS0g/exec';
 const PI = 'https://r00kie.washqapp.com';
 const LIFF_ID = '2013101140-b7JsnaZI';
+const VER = '12-12c'; // shown at the bottom of the menu: tells which page version the phone has
 let BASE = GAS; // the guild server on the Pi when it answers fast, else Google Apps Script
 const piUp = (async () => {
   try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 1500);
@@ -184,7 +185,8 @@ function vMenu() {
    <button class="tile adm ${adm ? '' : 'wide'}" id="openBuff"><b>★</b>จัดตำแหน่ง (ใส่ PIN)</button>
    ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button><button class="tile adm wide" data-go="pre"><b>✚</b>ลงข้อมูลแทนสมาชิก</button>` : ''}
   </div>
-  ${!S.me.adminSet ? `<p class="mut" style="margin-top:14px">ยังไม่มีแอดมิน: พิมพ์ <b>#แอดมิน รหัส</b> ในแชทกับบอท</p>` : ''}`;
+  ${!S.me.adminSet ? `<p class="mut" style="margin-top:14px">ยังไม่มีแอดมิน: พิมพ์ <b>#แอดมิน รหัส</b> ในแชทกับบอท</p>` : ''}
+  <p class="mut" style="margin-top:18px;text-align:center;font-size:11px">เวอร์ชัน ${VER} · ${BASE === GAS ? 'Google' : 'Pi'}</p>`;
 }
 let draftImg = null;
 function jobSel(job) {
