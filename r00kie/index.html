@@ -387,7 +387,11 @@ document.addEventListener('click', e => {
     const me = r && S.members.find(m => m.userId === S.me.userId);
     if (me && !(me.charName && me.cap > 0)) { go('profile'); toast('บันทึกแล้ว · กรอกตัวละคร/Cap ก่อนนะ จึงจะถูกจัดลงทีม'); } // no character yet: open the update page
   });
-  if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff); return run('setBuff', {userId: m.userId, buff: !m.buff, pin: PIN}, (m.buff ? 'ย้ายไปตีบอส: ' : 'ตั้งเป็นแย่งบัฟ: ') + nm(m)); }
+  if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff), on = !m.buff, name = nm(m);
+    return run('setBuff', {userId: m.userId, buff: on, pin: PIN}, (on ? 'ตั้งเป็นแย่งบัฟ: ' : 'ย้ายไปตีบอส: ') + name).then(r => {
+      // announce in the group as this user; the bot answers it by tagging the member (free reply)
+      if (r && on && liff.isApiAvailable && liff.isApiAvailable('sendMessages')) liff.sendMessages([{type: 'text', text: '📣 ปรับตำแหน่ง ' + name + ' ไปเป็น แย่งบัฟ🔥'}]).catch(() => toast('บันทึกแล้ว แต่ส่งข้อความเข้ากลุ่มไม่ได้ (เปิดเมนูจากในกลุ่มนะ)'));
+    }); }
   if (t.id === 'openBuff') return (S.me.isAdmin || PIN) ? go('buff') : pinBox();
   if (t.dataset.pre) { preName = t.dataset.pre; draftImg = null; return go('preEdit'); }
   if (t.id === 'savePre') { const jv = $('job').value === '__new' ? $('jobTxt').value : $('job').value; return run('adminSaveChar', {charName: $('cn').value, job: jv, cap: $('cap').value, charImg: draftImg || ''}, 'บันทึกแล้ว ✓').then(r => { if (r) { draftImg = null; go('pre'); } }); }
