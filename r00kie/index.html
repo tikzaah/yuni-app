@@ -459,7 +459,7 @@ function confirmBox(msg, ok) {
     S = await api('state');
     const sp = new URLSearchParams(location.search), st = sp.get('liff.state');
     const v0 = sp.get('v') || (st ? new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('v') : null);
-    if (v0 === 'profile') view = 'profile';
+    if (['profile', 'roster', 'members'].includes(v0)) view = v0; // deep links from the chat menu box
     render();
   } catch (e) { $('app').innerHTML = `<p class="empty">เปิดเมนูไม่ได้: ${esc(e.message)}<br><br>ลองปิดแล้วเปิดใหม่จากลิงก์ในกลุ่ม</p>`; }
 })();
