@@ -166,9 +166,11 @@ function shAdd() {
   const p = party(sheet.p), low = x => x.trim().toLowerCase(), has = new Set(B.add.map(c => low(c.name)));
   const L = B.add.concat(R.roster.filter(r => !has.has(low(r.n))).map(r => ({id: 'n:' + low(r.n), uid: 'n:' + low(r.n), name: r.n, job: r.j, cap: 0, main: true})));
   const o = L.map(c => { const q = B.parties.find(x => x.boss === p.boss && x.members.some(m => m.id === c.id)), inn = p.members.some(m => m.uid === c.uid);
-    return {c, no: inn ? 'อยู่ในตี้นี้แล้ว' : q ? 'อยู่ตี้ ' + q.no + (q.mode ? ' ' + q.mode : '') + ' แล้ว' : ''}; }).sort((a, b) => !!a.no - !!b.no || a.c.name.localeCompare(b.c.name, 'th', {sensitivity: 'base'}));
+    return {c, no: inn ? 'อยู่ในตี้นี้แล้ว' : q ? 'อยู่ตี้ ' + q.no + (q.mode ? ' ' + q.mode : '') + ' แล้ว' : ''}; }).sort((a, b) => !!a.no - !!b.no || (a.c.line || a.c.name).localeCompare(b.c.line || b.c.name, 'th', {sensitivity: 'base'}));
+  const opt = ({c, no}) => `<option value="${esc(c.id)}" data-j="${esc(c.job)}" data-n="${esc(c.name)}" ${no ? 'disabled' : ''}>${c.line ? esc(c.line) + ' — ' : ''}${esc(c.name)}${c.main ? '' : ' (ตัวรอง)'} · ${no || (c.cap ? capT(c.cap) : 'ยังไม่ลงข้อมูล')}</option>`;
+  const has1 = o.filter(x => x.c.line), none = o.filter(x => !x.c.line); // LINE name first: people know each other by it
   return `<div class="zt">เพิ่มคนเข้า ${esc(label(p))}</div><div class="zm" style="margin-bottom:8px">ว่างอีก ${6 - p.members.length} ที่</div>
-  <select class="in" id="zAdd"><option value="">เลือกชื่อจากรายชื่อกิลด์</option>${o.map(({c, no}) => `<option value="${esc(c.id)}" data-j="${esc(c.job)}" data-n="${esc(c.name)}" ${no ? 'disabled' : ''}>${esc(c.name)}${c.main ? '' : ' (ตัวรอง)'} · ${no || (c.cap ? capT(c.cap) : 'ยังไม่ลงข้อมูล')}</option>`).join('')}</select>
+  <select class="in" id="zAdd"><option value="">เลือกคน (ชื่อไลน์ — ตัวละคร)</option><optgroup label="ผูก LINE แล้ว">${has1.map(opt).join('')}</optgroup><optgroup label="ยังไม่ผูก LINE">${none.map(opt).join('')}</optgroup></select>
   <button class="zb y big" style="margin-top:12px" data-b="doAdd">เพิ่มเข้าตี้</button><button class="zb" style="width:100%;margin-top:8px" data-b="close">เสร็จแล้ว</button>`;
 }
 const shStat = () => `<div class="zt">แก้ Request stat</div>${statForm(party(sheet.p).rs)}<button class="zb y big" data-b="doStat">บันทึก</button>`;
