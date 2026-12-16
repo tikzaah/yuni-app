@@ -46,11 +46,11 @@ function vMain() {
   <div class="bg">${B.bosses.map(b => `<button class="bt" data-b="go" data-v="boss" data-k="${b[0]}">${anim(b[0])}<b>${b[1]}</b></button>`).join('')}<button class="bt own" data-b="go" data-v="mine">ตารางลงบอส<br>ของฉัน</button></div>`;
 }
 const strip = (p, t, s, st) => `<div class="st"><img src="boss/${p.boss}.jpg" alt=""><b>${t}<small>${s}</small></b><em>${st}</em></div>`;
-const slots = p => `<div class="sl">${[0, 1, 2, 3, 4, 5].map(i => p.members[i] ? `<div>${im(p.members[i])}</div>` : '<div class="e">+</div>').join('')}</div>`;
+const slots = p => `<div class="sl">${[0, 1, 2, 3, 4, 5].map(i => p.members[i] ? `<div>${im(p.members[i])}</div>` : `<div class="e"${B.add ? ` data-b="add" data-p="${p.id}"` : ''}>+</div>`).join('')}</div>`;
 function card(p, withBoss) {
   const [c, s] = status(p), t = p.ready ? when(p.ready) + '–' + hm(end(p)) : 'โหวตเวลาอยู่ · ' + p.dur + ' นาที'; // dates are the coming run
   return `<div class="pc ${c}">${strip(p, withBoss ? esc(label(p)) : 'ตี้ ' + p.no + ' · ' + esc(nameOf(p, p.leader)), t, withBoss ? 'ขาด ' + (6 - p.members.length) : s)}<div class="pb">${slots(p)}${q3(p.rs, {plus: 1})}
-  <div class="z2"><button class="zb" data-b="go" data-v="party" data-p="${p.id}">${mineIn(p) ? 'ตี้ของฉัน' : 'ดูตี้'}</button>${canJoin(p) ? `<button class="zb g" data-b="join" data-p="${p.id}">เข้าตี้</button>` : ''}</div></div></div>`;
+  <div class="z2"><button class="zb" data-b="go" data-v="party" data-p="${p.id}">${mineIn(p) ? 'ตี้ของฉัน' : 'ดูตี้'}</button>${canJoin(p) ? `<button class="zb g" data-b="join" data-p="${p.id}">เข้าตี้</button>` : ''}</div>${B.add && p.members.length < 6 ? `<button class="zs" style="width:100%;margin-top:8px" data-b="add" data-p="${p.id}">+ เพิ่มคนจากรายชื่อ</button>` : ''}</div></div>`;
 }
 function vBoss() {
   const d = def(cur.k); if (!d) return vMain();
