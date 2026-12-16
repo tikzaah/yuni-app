@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>แจ้งเตือนลงบอส R00KIE</title>
+<style>body{margin:0;background:#0e1220;color:#e8ecf6;font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}main{max-width:480px;margin:auto;padding:22px 16px}h1{font-size:23px;color:#f2b632;margin:0 0 14px}
+.p{background:#171c2e;border-radius:16px;padding:15px;margin-bottom:12px}.b{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:12px;padding:15px;font-family:inherit;font-weight:700;font-size:17px;background:#f2b632;color:#1a1300;text-decoration:none;margin-top:10px}.b.r{background:#5a2430;color:#fff;font-size:15px;padding:12px}
+.m{color:#a3adc6;font-size:14px}.ok{color:#6fd79d;font-weight:700}.er{color:#ff8d85}ol{padding-left:20px;margin:8px 0}</style></head>
+<body><main><h1>🔊 แจ้งเตือนลงบอส</h1><div id="a"><div class="p">กำลังโหลด…</div></div></main>
+<script>{
+const PI = 'https://r00kie.washqapp.com/exec', k = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const a = document.getElementById('a'), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const api = async (n, d) => { const r = await fetch(PI, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a: n, k, ...d})}); const j = await r.json(); if (j.error) throw new Error(j.error); return j; };
+const key = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+let S, msg = '';
+function draw() {
+  const list = `<div class="p"><b>ที่จะเตือนสัปดาห์นี้</b>${S.list.map(d => `<div style="margin-top:8px"><span style="color:#f2b632">${esc(d.day)}</span><br>${d.items.map(esc).join('<br>')}</div>`).join('') || '<div class="m">ยังไม่มีตี้ที่ READY พอมีแล้วจะเตือนให้เอง</div>'}</div><p class="m">เตือน 09:00 ของวันที่ลง และ 30 นาทีก่อนบอสตัวแรกของวัน ตี้เลื่อนเวลาหรือกดลบเตือนในเมนูบอส ระบบปรับให้เอง</p>`;
+  const push = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  a.innerHTML = (ios && !push ? `<div class="p"><b>iPhone: เพิ่มเป็นปฏิทิน</b><ol><li>กดปุ่มด้านล่าง</li><li>กด "สมัครรับ" (Subscribe)</li><li>ถ้ามีช่อง "เอาการเตือนออก" ให้ปิดไว้</li></ol><a class="b" href="webcal://r00kie.washqapp.com/exec?a=ics&k=${esc(k)}">เพิ่มลงปฏิทิน iPhone</a><div class="m" style="margin-top:8px">ทำครั้งเดียว ปฏิทินจะอัพเดทตามตี้เอง แต่ iPhone อาจดึงข้อมูลใหม่ช้าเป็นชั่วโมง</div></div>`
+    : !push ? '<div class="p">เปิดหน้านี้ด้วย Chrome เพื่อเปิดแจ้งเตือน</div>'
+    : S.on && Notification.permission === 'granted' ? '<div class="p"><span class="ok">✓ เปิดแจ้งเตือนเครื่องนี้แล้ว</span><div class="m">ใช้ได้ 1 เครื่องต่อคน เปิดเครื่องใหม่จะแทนเครื่องเก่า</div><button class="b r" id="off">ปิดแจ้งเตือนทั้งหมด</button></div>'
+    : '<div class="p">กดปุ่ม แล้วกด "อนุญาต"<button class="b" id="on">เปิดแจ้งเตือนในเครื่องนี้</button></div>') + (msg ? `<div class="p">${msg}</div>` : '') + list;
+}
+a.addEventListener('click', async e => {
+  const id = e.target.id; if (id !== 'on' && id !== 'off') return;
+  e.target.disabled = true;
+  try {
+    if (id === 'off') { S = await api('remOff'); msg = 'ปิดแจ้งเตือนแล้ว'; }
+    else {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('ยังไม่ได้อนุญาตแจ้งเตือน เปิดได้ที่ไอคอนหน้าที่อยู่เว็บ > การแจ้งเตือน');
+      const reg = await navigator.serviceWorker.register('boss-sw.js'); await navigator.serviceWorker.ready;
+      const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+      S = await api('remSub', {sub: (await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key(S.pub)})).toJSON()});
+      msg = 'ภายใน 1 นาทีจะมีแจ้งเตือนทดสอบเด้งขึ้นมา';
+    }
+  } catch (x) { msg = `<span class="er">${esc(x.message)}</span>`; }
+  draw();
+});
+(async () => { try { S = await api('remInfo'); draw(); } catch (e) { a.innerHTML = `<div class="p er">${esc(e.message)}</div>`; } })();
+}</script></body></html>
