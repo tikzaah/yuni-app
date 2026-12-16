@@ -48,7 +48,7 @@ function vMain() {
 const strip = (p, t, s, st) => `<div class="st"><img src="boss/${p.boss}.jpg" alt=""><b>${t}<small>${s}</small></b><em>${st}</em></div>`;
 const slots = p => `<div class="sl">${[0, 1, 2, 3, 4, 5].map(i => p.members[i] ? `<div>${im(p.members[i])}</div>` : `<div class="e"${B.add ? ` data-b="add" data-p="${p.id}"` : ''}>+</div>`).join('')}</div>`;
 function card(p, withBoss) {
-  const [c, s] = status(p), t = p.ready ? when(p.ready) + '–' + hm(end(p)) : 'โหวตเวลาอยู่ · ' + p.dur + ' นาที'; // dates are the coming run
+  const [c, s] = status(p), t = p.ready ? when(p.call) + '–' + hm(p.call + p.dur * MIN) : 'โหวตเวลาอยู่ · ' + p.dur + ' นาที'; // dates are the coming run
   return `<div class="pc ${c}">${strip(p, withBoss ? esc(label(p)) : 'ตี้ ' + p.no + ' · ' + esc(nameOf(p, p.leader)), t, withBoss ? 'ขาด ' + (6 - p.members.length) : s)}<div class="pb">${slots(p)}${q3(p.rs, {plus: 1})}
   <div class="z2"><button class="zb" data-b="go" data-v="party" data-p="${p.id}">${mineIn(p) ? 'ตี้ของฉัน' : 'ดูตี้'}</button>${canJoin(p) ? `<button class="zb g" data-b="join" data-p="${p.id}">เข้าตี้</button>` : ''}</div>${B.add && p.members.length < 6 ? `<button class="zs" style="width:100%;margin-top:8px" data-b="add" data-p="${p.id}">+ เพิ่มคนจากรายชื่อ</button>` : ''}</div></div>`;
 }
@@ -70,8 +70,8 @@ function vParty() {
   const me = mineIn(p), lead = p.leader === B.uid || B.admin, isLead = p.leader === B.uid, started = p.ready && p.ready <= now();
   const [c, s] = status(p), free = 6 - p.members.length;
   let h = head(esc(label(p)));
-  if (p.ready) h += `<div class="zp"><div class="zm" style="text-align:center">${when(p.ready)}–${hm(end(p))}</div><div class="big30" data-cd="${p.ready}" style="margin-bottom:0">${left(p.ready)}</div>
-    <div class="zm" style="text-align:center;margin-bottom:${me ? 10 : 0}px">${p.ready !== p.base ? '<span class="zg">เลื่อนเฉพาะรอบนี้</span> · ปกติทุก ' : 'ลงประจำทุก '}${every(p.base)}${p.did ? ' · ✓ สัปดาห์นี้ลงแล้ว' : ''}</div>
+  if (p.ready) h += `<div class="zp"><div class="zm" style="text-align:center">${when(p.call)}–${hm(p.call + p.dur * MIN)}</div><div class="big30" data-cd="${p.call}" style="margin-bottom:0">${left(p.call)}</div>
+    <div class="zm" style="text-align:center;margin-bottom:${me ? 10 : 0}px">${p.ready !== p.base ? '<span class="zg">เลื่อนเฉพาะรอบนี้</span> · ปกติทุก ' : 'ลงประจำทุก '}${every(p.base)}${p.call !== p.ready ? '<br>รอบหน้า ' + when(p.ready) : p.did ? ' · ✓ สัปดาห์นี้ลงแล้ว' : ''}</div>
     ${me ? `<button class="zb y big" data-b="call" data-kind="gather" data-p="${p.id}">🔔 เรียกรวมตี้</button>` : ''}</div>`;
   if (p.req && !started) h += `<div class="zp" style="border:1px solid #f2b632"><div class="zh">มีคำขอเลื่อนเวลา</div><div class="zm">จาก ${esc(nameOf(p, p.req.by))}</div><div class="old">${when(p.ready)}</div><div class="new">${when(p.req.ms)}</div>${lead ? `<div class="z2" style="margin-top:10px"><button class="zb g" data-b="ans" data-ok="1" data-p="${p.id}">ยืนยันเวลาใหม่</button><button class="zb" data-b="ans" data-p="${p.id}">ใช้เวลาเดิม</button></div>` : '<div class="zm">รอหัวตี้ยืนยัน</div>'}</div>`;
   if (isLead && free && !started) h += `<button class="zb ${p.ready ? '' : 'y'} big" style="margin-bottom:12px" data-b="call" data-kind="recruit" data-p="${p.id}">📣 ขอคน (ขาดอีก ${free})</button>`;
@@ -90,7 +90,7 @@ function vParty() {
     if (lead) h += `<div class="zp"><div class="zh">หัวตี้เลือกเวลาลงจริง</div><div class="zm">กดเลือกแล้วตี้เป็น READY ทันที และใช้เวลานี้ทุกสัปดาห์</div>${p.times.slice().sort((a, b) => cnt(b) - cnt(a) || a - b).map((t, i) => `<div class="tk" style="padding:6px 7px 6px 12px"><span>${when(t)} · ${cnt(t)} คน</span><button class="zs ${i ? '' : 'on'}" data-b="pick" data-t="${t}" data-p="${p.id}">เลือก</button></div>`).join('')}<button class="add" style="margin-top:8px;padding:10px" data-b="addtime" data-p="${p.id}">+ เพิ่มเวลา</button></div>`;
   }
   const b = [];
-  if (me && p.ready && !started) b.push(`<button class="zb" data-b="move" data-p="${p.id}">${isLead ? 'เลื่อนรอบนี้' : 'ขอเลื่อนรอบนี้'}</button>`);
+  if (me && p.ready && !started) b.push(`<button class="zb" data-b="move" data-p="${p.id}">${(isLead ? 'เลื่อน' : 'ขอเลื่อน') + (p.call !== p.ready ? 'รอบหน้า' : 'รอบนี้')}</button>`);
   if (lead && p.ready && !started) b.push(`<button class="zb" data-b="unpick" data-p="${p.id}">เปลี่ยนเวลาประจำ</button>`);
   if (b.length) h += `<div class="z2" style="margin-bottom:8px">${b.join('')}</div>`;
   h += `<div class="z2">${me ? `<button class="zb r" data-b="leave" data-p="${p.id}">ออกจากตี้</button>` : ''}${lead ? `<button class="zb r" data-b="cancel" data-p="${p.id}">ยกเลิกตี้</button>` : ''}</div>`;
