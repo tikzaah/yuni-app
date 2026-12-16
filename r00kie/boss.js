@@ -20,6 +20,7 @@ const party = id => B.parties.find(p => p.id === id);
 const mineIn = p => p.members.find(m => m.uid === B.uid);
 const status = p => p.ready ? ['P', 'READY ' + p.members.length + '/6'] : ['I', 'IN PROCESS ' + p.members.length + '/6'];
 const canJoin = p => !mineIn(p) && p.members.length < 6;
+const canAdd = id => { const p = party(id); return p && p.members.length < 6; };
 const every = ms => DAY[bkk(ms).getUTCDay()] + ' ' + hm(ms); // weekly slot
 const nameOf = (p, uid) => (p.members.find(m => m.uid === uid) || {}).name || '-';
 const tag = c => c.main ? '<span class="tm">ตัวหลัก</span>' : '<span class="ts">ตัวรอง</span>';
@@ -77,9 +78,10 @@ function vParty() {
   if (canJoin(p)) h += `<button class="zb g big" style="margin-bottom:12px" data-b="join" data-p="${p.id}">เข้าตี้</button>`;
   const vote = me && !p.ready;
   h += `<div class="zp"><div class="zh">สมาชิก ${p.members.length}/6 <span class="${c === 'I' ? 'zr' : 'zg'}">${s.replace(/ \d\/6/, '')}</span></div>${vote ? '<div class="zm">โหวตหัวตี้ได้คนละ 1 เสียง คะแนนมากสุดได้เป็น</div>' : ''}
-  ${p.members.map(m => { const n = p.members.filter(x => x.v === m.uid).length, f = fails(m, p.rs), fake = m.uid.startsWith('test:');
-    return `<div class="zmr">${im(m)}<div><b>${esc(m.name)}</b> ${tag(m)}${m.uid === p.leader ? ' <span class="zg">👑 หัวตี้</span>' : ''}<br><span class="zm">${esc(m.job)} · ${capT(m.cap)}${f ? ` <span class="zr">stat ไม่ถึง ${f} ข้อ</span>` : ''}</span></div>
-    ${vote && !fake ? `<button class="zs ${me.v === m.uid ? 'on' : ''}" data-b="vote" data-u="${esc(m.uid)}" data-p="${p.id}">โหวต ${n}</button>` : ''}${lead && m.uid !== p.leader ? `<button class="zs" data-b="kick" data-u="${esc(m.uid)}" data-n="${esc(m.name)}" data-p="${p.id}" aria-label="เอา ${esc(m.name)} ออก">✕</button>` : ''}</div>`; }).join('')}
+  ${p.members.map(m => { const n = p.members.filter(x => x.v === m.uid).length, f = fails(m, p.rs), fake = m.nl || m.uid.startsWith('test:');
+    return `<div class="zmr">${im(m)}<div><b>${esc(m.name)}</b> ${tag(m)}${m.uid === p.leader ? ' <span class="zg">👑 หัวตี้</span>' : ''}<br><span class="zm">${esc(m.job)} · ${capT(m.cap)}${m.nl ? ' · ยังไม่ผูก LINE' : f ? ` <span class="zr">stat ไม่ถึง ${f} ข้อ</span>` : ''}</span></div>
+    ${vote && !fake ? `<button class="zs ${me.v === m.uid ? 'on' : ''}" data-b="vote" data-u="${esc(m.uid)}" data-p="${p.id}">โหวต ${n}</button>` : ''}${(lead || (B.add && m.my)) && m.uid !== p.leader ? `<button class="zs" data-b="kick" data-u="${esc(m.uid)}" data-n="${esc(m.name)}" data-p="${p.id}" aria-label="เอา ${esc(m.name)} ออก">✕</button>` : ''}</div>`; }).join('')}
+  ${B.add && free ? `<button class="zs" style="width:100%;margin-top:6px" data-b="add" data-p="${p.id}">+ เพิ่มคนจากรายชื่อ</button>` : ''}
   ${B.test && free && me ? `<button class="zs" style="width:100%;margin-top:6px;border-style:dashed" data-b="fake" data-p="${p.id}">ทดสอบ: เติมคนสมมติ 1 คน</button>` : ''}</div>`;
   h += `<div class="zp"><div class="zh">Request stat ขั้นต่ำ ${lead ? `<button class="zs" data-b="stat" data-p="${p.id}">แก้ไข</button>` : ''}</div>${q3(p.rs, {plus: 1})}<div class="zm">ใช้เวลา ${p.dur} นาที</div></div>`;
   if (!p.ready) {
@@ -159,6 +161,16 @@ function shTime() {
 }
 const timeVal = () => { const m = /^(\d\d):(\d\d)/.exec(sheet.h || ''); return m ? sheet.d + (m[1] * 60 + Number(m[2])) * MIN : 0; };
 const timeWarn = () => { const t = timeVal(); return !t ? '' : t <= now() ? 'เวลานี้ผ่านไปแล้ว' : !sheet.w && t > now() + WEEK ? 'เลือกได้ไม่เกิน 7 วันข้างหน้า' : sheet.w && weekOf(t) !== sheet.w ? 'ต้องอยู่ในรอบ ' + day(sheet.w) + ' 23:00 ถึง ' + day(sheet.w + WEEK) + ' 23:00' : ''; };
+/** Admin / guild leader: everybody in the guild, registered or not. */
+function shAdd() {
+  const p = party(sheet.p), low = x => x.trim().toLowerCase(), has = new Set(B.add.map(c => low(c.name)));
+  const L = B.add.concat(R.roster.filter(r => !has.has(low(r.n))).map(r => ({id: 'n:' + low(r.n), uid: 'n:' + low(r.n), name: r.n, job: r.j, cap: 0, main: true})));
+  const o = L.map(c => { const q = B.parties.find(x => x.boss === p.boss && x.members.some(m => m.id === c.id)), inn = p.members.some(m => m.uid === c.uid);
+    return {c, no: inn ? 'อยู่ในตี้นี้แล้ว' : q ? 'อยู่ตี้ ' + q.no + (q.mode ? ' ' + q.mode : '') + ' แล้ว' : ''}; }).sort((a, b) => !!a.no - !!b.no || a.c.name.localeCompare(b.c.name, 'th', {sensitivity: 'base'}));
+  return `<div class="zt">เพิ่มคนเข้า ${esc(label(p))}</div><div class="zm" style="margin-bottom:8px">ว่างอีก ${6 - p.members.length} ที่</div>
+  <select class="in" id="zAdd"><option value="">เลือกชื่อจากรายชื่อกิลด์</option>${o.map(({c, no}) => `<option value="${esc(c.id)}" data-j="${esc(c.job)}" data-n="${esc(c.name)}" ${no ? 'disabled' : ''}>${esc(c.name)}${c.main ? '' : ' (ตัวรอง)'} · ${no || (c.cap ? capT(c.cap) : 'ยังไม่ลงข้อมูล')}</option>`).join('')}</select>
+  <button class="zb y big" style="margin-top:12px" data-b="doAdd">เพิ่มเข้าตี้</button><button class="zb" style="width:100%;margin-top:8px" data-b="close">เสร็จแล้ว</button>`;
+}
 const shStat = () => `<div class="zt">แก้ Request stat</div>${statForm(party(sheet.p).rs)}<button class="zb y big" data-b="doStat">บันทึก</button>`;
 const shAsk = () => `<p style="margin:0 0 14px;font-size:17px;font-weight:600">${sheet.msg}</p><div class="z2"><button class="zb" data-b="close">ไม่ใช่</button><button class="zb ${sheet.cls || 'r'}" data-b="yes">${sheet.yes}</button></div>`;
 const ask = (msg, yes, fn, cls) => { sheet = {f: shAsk, msg, yes, fn, cls}; draw(); };
@@ -217,6 +229,11 @@ const K = {
   pick: d => act('bossPick', {pid: d.p, ms: Number(d.t)}, 'ตี้ READY แล้ว ✓'),
   unpick: d => ask('เปลี่ยนเวลาประจำของตี้? จะกลับไปโหวตเวลากันใหม่', 'โหวตใหม่', () => act('bossUnpick', {pid: d.p})),
   addtime: d => askTime('เพิ่มเวลาให้โหวต', 'เพิ่มเวลา', ms => act('bossEdit', {pid: d.p, addTime: ms}, 'เพิ่มเวลาแล้ว')),
+  add(d) { sheet = {f: shAdd, p: d.p}; draw(); },
+  async doAdd() { // stays open so several people can be added in a row
+    const p = sheet.p, e = document.getElementById('zAdd'); if (!e.value) return R.toast('เลือกชื่อก่อน');
+    if (await act('bossAdd', {pid: p, cid: e.value, job: e.selectedOptions[0].dataset.j, name: e.selectedOptions[0].dataset.n}, 'เพิ่มแล้ว ✓') && canAdd(p)) { sheet = {f: shAdd, p}; draw(); }
+  },
   kick: d => ask('เอา ' + esc(d.n) + ' ออกจากตี้?', 'เอาออก', () => act('bossKick', {pid: d.p, uid: d.u}, 'เอาออกแล้ว')),
   leave: d => ask('ออกจากตี้นี้?', 'ออกจากตี้', () => act('bossLeave', {pid: d.p}, 'ออกจากตี้แล้ว').then(r => { if (r && !party(d.p)) back(); })),
   cancel: d => ask('ยกเลิกตี้นี้? ทุกคนจะหลุดจากตี้', 'ยกเลิกตี้', () => act('bossCancel', {pid: d.p}, 'ยกเลิกตี้แล้ว').then(r => r && back())),

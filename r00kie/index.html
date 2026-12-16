@@ -86,7 +86,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 const GAS = 'https://script.google.com/macros/s/AKfycbzwk7Awpm6nxxFuOlPsE_auOIApEPi5ThoQmu52jKcmIX6DnAAtPPvUj2Lt6zB2F6DS0g/exec';
 const PI = 'https://r00kie.washqapp.com';
 const LIFF_ID = '2013101140-b7JsnaZI';
-const VER = '12-16b'; // shown at the bottom of the menu: tells which page version the phone has
+const VER = '12-16c'; // shown at the bottom of the menu: tells which page version the phone has
 let BASE = GAS; // the guild server on the Pi when it answers fast, else Google Apps Script
 const piUp = (async () => {
   try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 1500);
@@ -182,7 +182,7 @@ function vMenu() {
    <button class="tile" data-go="roster"><b>⚔</b>ดูคนลงวอร์</button>
    <button class="tile wide" id="quickSum"><b>▣</b>ส่งรูปสรุปเข้ากลุ่ม</button>
    <button class="tile wide" data-go="members"><b>☰</b>ดูสมาชิก (${S.members.length} คน)</button>
-   ${S.me.boss ? `<button class="tile wide" id="openBoss" style="border:1px dashed var(--gold)"><b>🐉</b>ลงบอส (ทดสอบ)</button>` : ''}
+   ${S.me.boss ? `<button class="tile wide" id="openBoss" style="border:1px solid var(--gold)"><b>🐉</b>ลงบอส</button>` : ''}
    <button class="tile adm ${adm ? '' : 'wide'}" id="openBuff"><b>★</b>จัดตำแหน่ง (ใส่ PIN)</button>
    ${adm ? `<button class="tile adm" data-go="round"><b>↻</b>เปิดรอบใหม่</button><button class="tile adm wide" data-go="pre"><b>✚</b>ลงข้อมูลแทนสมาชิก</button>` : ''}
   </div>
@@ -389,7 +389,7 @@ async function pickImage(f) {
 async function openBoss(q) {
   busy(true);
   try {
-    window.R00 = {api, esc, toast, busy, jobSel, ciSrc, shrink, home: async () => {
+    window.R00 = {api, esc, toast, busy, jobSel, ciSrc, shrink, roster: ROSTER, home: async () => {
       document.getElementById('bz').remove(); $('app').style.display = '';
       busy(true); try { S = await api('state'); view = 'menu'; render(); } catch (e) { toast(e.message); } finally { busy(false); }
     }};
