@@ -10,12 +10,12 @@ body{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"I
 .top{position:absolute;left:64px;right:64px;top:56px;display:flex;justify-content:space-between;align-items:center;font-size:24px;letter-spacing:3px;color:rgba(255,255,255,.7)}
 .top b{color:var(--ac);font-weight:600}
 .pill{letter-spacing:0;font-size:24px;padding:8px 22px;border-radius:30px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);color:#fff}
-.who{position:absolute;left:64px;right:64px;top:150px;display:flex;gap:30px;align-items:center}
-.av{width:170px;height:170px;border-radius:50%;padding:5px;background:linear-gradient(160deg,var(--ac),rgba(255,255,255,.3));flex:none}
-.av div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:rgba(10,12,28,.85);display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(255,255,255,.55);text-align:center;line-height:1.3}
-.av img{width:100%;height:100%;object-fit:cover}
-.name{font-family:"Playfair Display","IBM Plex Sans Thai",serif;font-style:italic;font-size:96px;line-height:1;text-shadow:0 4px 30px rgba(0,0,0,.6)}
-.job{font-size:32px;margin-top:10px;color:rgba(255,255,255,.8)}
+.hero{position:absolute;left:20px;top:120px;width:470px;height:470px;display:flex;align-items:flex-end;justify-content:center}
+.hero::before{content:'';position:absolute;left:30px;right:30px;top:60px;bottom:0;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);filter:blur(6px)}
+.hero canvas{position:relative;max-width:100%;max-height:100%;image-rendering:pixelated;filter:drop-shadow(0 0 14px var(--glow)) drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.who{position:absolute;left:500px;right:56px;top:250px}
+.name{font-family:"Playfair Display","IBM Plex Sans Thai",serif;font-style:italic;font-size:84px;line-height:1.05;text-shadow:0 4px 30px rgba(0,0,0,.7);word-break:break-all}
+.job{font-size:30px;margin-top:12px;color:rgba(255,255,255,.85)}
 .job b{color:var(--ac);font-weight:600}
 .panel{position:absolute;left:64px;right:64px;bottom:70px}
 .stats{border-radius:26px;padding:22px 26px 24px;background:rgba(6,8,20,.6);backdrop-filter:blur(10px)}
@@ -32,11 +32,16 @@ body{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"I
 .track{height:14px;border-radius:8px;background:rgba(255,255,255,.15);margin-top:12px;position:relative}
 .track i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
 .track em{position:absolute;right:0;top:-8px;bottom:-8px;width:3px;background:#fff}
-.best{margin-top:24px;border-radius:30px;padding:28px 34px;background:rgba(255,255,255,.08);border:2px solid var(--ac);box-shadow:0 0 40px var(--glow)}
-.best h3{font-size:26px;color:var(--ac);letter-spacing:2px;font-weight:600}
+.best{position:relative;margin-top:44px;border-radius:30px;padding:30px 34px 26px;background:linear-gradient(170deg,rgba(110,30,0,.55),rgba(25,6,2,.92) 70%);
+ box-shadow:0 0 26px rgba(255,120,30,.65),0 0 90px rgba(255,70,0,.4),inset 0 0 50px rgba(255,90,20,.22)}
+.best::before{content:'';position:absolute;inset:0;border-radius:30px;padding:3px;background:linear-gradient(100deg,#ff3d00,#ffb300 25%,#ff6a00 50%,#ffe082 75%,#ff3d00);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.flames{position:absolute;left:10px;right:10px;top:-58px;height:70px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,120,0,.9))}
+.best h3{font-size:30px;letter-spacing:2px;font-weight:700;background:linear-gradient(180deg,#fff3b0,#ffb300 45%,#ff5a1f);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,120,0,.6))}
 .items{display:flex;gap:24px;margin-top:14px}
-.it{flex:1}.it .n{font-size:46px;font-weight:700}
-.it .d{font-size:24px;color:rgba(255,255,255,.7)}.it .d b{color:var(--ac)}
+.it{flex:1}.it .n{font-size:50px;font-weight:700;text-shadow:0 0 18px rgba(255,140,40,.55)}
+.it .d{font-size:24px;color:rgba(255,235,210,.8)}.it .d b{color:#ffcf5a}
+.ember{position:absolute;border-radius:50%;background:#ffcf5a;box-shadow:0 0 8px 2px #ff7a1a}
 .two{display:flex;gap:22px;margin-top:22px}
 .col{flex:1;border-radius:26px;padding:22px 28px;background:rgba(255,255,255,.07)}
 .col h4{font-size:24px;letter-spacing:2px;font-weight:600}
@@ -46,11 +51,11 @@ body{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"I
 </style></head><body>
 <div class="bg" id="bg"></div><div class="shadeT"></div><div class="shadeB"></div>
 <div class="top"><span><b>R00KIE</b> STAT CHECK</span><span class="pill" id="boss"></span></div>
-<div class="who"><div class="av"><div id="av">รูปจาก<br>ภาพแคป</div></div>
- <div><div class="name" id="name"></div><div class="job" id="job"></div></div></div>
+<div class="hero" id="hero"></div>
+<div class="who"><div class="name" id="name"></div><div class="job" id="job"></div></div>
 <div class="panel">
  <div class="stats"><div class="sh">สแตทปัจจุบัน <span>(จากภาพแคป ก่อนใส่ฟูลบัฟ)</span></div><div class="grid" id="grid"></div></div>
- <div class="best"><h3>🔥 อัปก่อนเลย</h3><div class="items" id="best"></div></div>
+ <div class="best" id="bestbox"><svg class="flames" viewBox="0 0 932 70" preserveAspectRatio="none"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3d00"/><stop offset=".5" stop-color="#ff9100"/><stop offset="1" stop-color="#ffe082" stop-opacity=".9"/></linearGradient></defs><path id="flp" fill="url(#fl)"/></svg><h3>🔥 อัปก่อนเลย</h3><div class="items" id="best"></div></div>
  <div class="two">
   <div class="col ok"><h4>✨ อัปได้</h4><p id="ok"></p></div>
   <div class="col no"><h4>⏸ พักไว้ก่อน</h4><p id="no"></p></div>
@@ -64,6 +69,34 @@ const THEME={phantom:{bg:'stat/bg/phantom.jpg',ac:'#8fe3ff',glow:'rgba(110,210,2
  blazewizard:{bg:'stat/bg/flamewizard.jpg',ac:'#ffb35c',glow:'rgba(255,140,60,.35)'}};
 const PLAIN={bg:'',ac:'#f2c46d',glow:'rgba(242,196,109,.3)'};
 const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+function cutout(im){
+ const H=im.height,W=im.width,s=0.36*H,cx=W-0.343*H,cy=0.43*H,x0=Math.round(cx-s/2),y0=Math.round(cy-s/2),w=Math.round(s),h=Math.round(0.598*H-y0);
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,x0,y0,w,h,0,0,w,h);
+ const id=x.getImageData(0,0,w,h),p=id.data,N=w*h,g=new Float32Array(N);
+ for(let i=0;i<N;i++)g[i]=0.299*p[i*4]+0.587*p[i*4+1]+0.114*p[i*4+2];
+ const sharp=new Uint8Array(N);
+ for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){const i=yy*w+xx;
+  const gx=-g[i-w-1]-2*g[i-1]-g[i+w-1]+g[i-w+1]+2*g[i+1]+g[i+w+1],gy=-g[i-w-1]-2*g[i-w]-g[i-w+1]+g[i+w-1]+2*g[i+w]+g[i+w+1];
+  if(Math.hypot(gx,gy)>60)sharp[i]=1;}
+ const wall=new Uint8Array(N);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){if(!sharp[yy*w+xx])continue;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=xx+dx,b=yy+dy;if(a>=0&&b>=0&&a<w&&b<h)wall[b*w+a]=1;}}
+ const bg=new Uint8Array(N),q=[];const push=i=>{if(!bg[i]&&!wall[i]){bg[i]=1;q.push(i);}};
+ for(let xx=0;xx<w;xx++){push(xx);push((h-1)*w+xx);}for(let yy=0;yy<h;yy++){push(yy*w);push(yy*w+w-1);}
+ while(q.length){const i=q.pop(),xx=i%w;if(xx>0)push(i-1);if(xx<w-1)push(i+1);if(i>=w)push(i-w);if(i<N-w)push(i+w);}
+ const fg=new Uint8Array(N);for(let i=0;i<N;i++){if(bg[i])continue;const r=p[i*4],G=p[i*4+1],b=p[i*4+2];
+  if(i/w>h*0.78&&G>=r-4&&G>b+8)continue; // grass under the feet
+  fg[i]=1;}
+ const lab=new Int32Array(N),size=[0];let n=0;
+ for(let i=0;i<N;i++){if(!fg[i]||lab[i])continue;n++;let c=0;const st=[i];lab[i]=n;while(st.length){const k=st.pop(),xx=k%w;c++;for(const j of [xx>0?k-1:-1,xx<w-1?k+1:-1,k-w,k+w])if(j>=0&&j<N&&fg[j]&&!lab[j]){lab[j]=n;st.push(j);}}size.push(c);}
+ const big=Math.max(0,...size);let X0=w,Y0=h,X1=0,Y1=0;
+ for(let i=0;i<N;i++){const keep=fg[i]&&size[lab[i]]>=Math.max(big*0.04,30);p[i*4+3]=keep?255:0;if(keep){const xx=i%w,yy=(i-xx)/w;X0=Math.min(X0,xx);X1=Math.max(X1,xx);Y0=Math.min(Y0,yy);Y1=Math.max(Y1,yy);}}
+ if(X1<=X0)return null;x.putImageData(id,0,0);
+ const bw=X1-X0+1,bh=Y1-Y0+1,k=Math.max(1,Math.floor(Math.min(470/bw,470/bh))),o=document.createElement('canvas');o.width=bw*k;o.height=bh*k;
+ const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(cv,X0,Y0,bw,bh,0,0,bw*k,bh*k);return o;}
+function flameEdge(){ // a row of flame tongues on top of the "อัปก่อนเลย" box, plus a few embers
+ let d='M0 70',x=0,i=0;const r=k=>{const v=Math.sin(k*12.9898)*43758.5453;return v-Math.floor(v);};
+ while(x<932){const w=26+r(i)*34,h=22+r(i+7)*44;d+=` Q${x+w*0.15} ${70-h*0.55} ${x+w*0.5} ${70-h} Q${x+w*0.55} ${70-h*0.45} ${x+w} 70`;x+=w*0.82;i++;}
+ $("flp").setAttribute('d',d+' L932 70 Z');
+ const b=$("bestbox");for(let k=0;k<14;k++){const e=document.createElement('i');e.className='ember';const z=3+r(k+3)*5;e.style.cssText=`width:${z}px;height:${z}px;left:${4+r(k+11)*92}%;top:${-90+r(k+5)*60}px;opacity:${.5+r(k)*.5}`;b.appendChild(e);}}
 (async()=>{
  const D=await (await fetch('https://r00kie.washqapp.com/exec?a=statcard',{method:'POST'})).json();
  const T=THEME[D.theme]||PLAIN;document.body.style.setProperty('--ac',T.ac);document.body.style.setProperty('--glow',T.glow);
@@ -71,13 +104,13 @@ const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=
  else $("bg").style.background='radial-gradient(900px 800px at 50% 35%,#3a2160,#120a20 75%)';
  $("boss").textContent='🎯 '+D.boss;$("name").textContent=D.name;
  $("job").innerHTML=`<b>${D.job}</b> · Lv.${D.lv} · ${D.line}`;
- // avatar: the character stands in the right panel of the stat page; the game scales its UI by screen height
- if(D.shot){const im=await load(D.shot);if(im){const H=im.height,W=im.width,s=0.274*H,cx=W-0.343*H,cy=0.4675*H;
-  const c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').drawImage(im,cx-s/2,cy-s/2,s,s,0,0,480,480);
-  $("av").innerHTML='';const o=new Image();o.src=c.toDataURL('image/jpeg',.9);$("av").appendChild(o);}}
+ // character: stands in the right panel of the stat page (UI scales with screen height); the scene behind is blurred
+ // and the sprite has crisp outlines, so flood the background in from the edges through smooth pixels
+ if(D.shot){const im=await load(D.shot);if(im){const c=cutout(im);if(c)$("hero").appendChild(c);}}
  $("grid").innerHTML=D.stats.map(t=>`<div class="st t${t[2]}"><div class="k">${t[0]}</div><div class="x">${t[1]}</div></div>`).join("");
  $("best").innerHTML=D.best.map(b=>`<div class="it"><div class="n">${b[0]}</div><div class="d">${b[1]} ได้ดาเมจ <b>${b[2]}</b></div></div>`).join('');
  $("ok").innerHTML=D.ok.join('<br>')||'-';$("no").innerHTML=D.no.join('<br>')||'-';
+ flameEdge();
  $("note").textContent=D.note;$("date").textContent=D.date;
  await document.fonts.ready;setTimeout(()=>{window.FAMEH=1920;},300);
 })();
