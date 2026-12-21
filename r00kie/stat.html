@@ -69,8 +69,14 @@ const THEME={phantom:{bg:'stat/bg/phantom.jpg',ac:'#8fe3ff',glow:'rgba(110,210,2
  blazewizard:{bg:'stat/bg/flamewizard.jpg',ac:'#ffb35c',glow:'rgba(255,140,60,.35)'}};
 const PLAIN={bg:'',ac:'#f2c46d',glow:'rgba(242,196,109,.3)'};
 const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+function dialog(im){ // the stat window: find its slate header bar (it may not fill the screen)
+ const W=im.width,H=Math.ceil(im.height*0.2),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;
+ for(let y=0;y<H;y++){let best=0,bs=0,run=0,rs=0;for(let xx=0;xx<W;xx++){const i=(y*W+xx)*4;
+  if(Math.abs(d[i]-65)<14&&Math.abs(d[i+1]-80)<14&&Math.abs(d[i+2]-102)<14){if(!run)rs=xx;run++;if(run>best){best=run;bs=rs;}}else run=0;}
+  if(best>W*0.4)return {x0:bs,y0:y,dw:best};}
+ return {x0:0,y0:0,dw:W};}
 function cutout(im){
- const H=im.height,W=im.width,s=0.36*H,cx=W-0.343*H,cy=0.43*H,x0=Math.round(cx-s/2),y0=Math.round(cy-s/2),w=Math.round(s),h=Math.round(0.598*H-y0);
+ const D0=dialog(im),cx=D0.x0+0.81*D0.dw,x0=Math.round(cx-0.10*D0.dw),y0=Math.round(D0.y0+0.17*D0.dw),w=Math.round(0.20*D0.dw),h=Math.round(0.165*D0.dw);
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,x0,y0,w,h,0,0,w,h);
  const id=x.getImageData(0,0,w,h),p=id.data,N=w*h,g=new Float32Array(N);
  for(let i=0;i<N;i++)g[i]=0.299*p[i*4]+0.587*p[i*4+1]+0.114*p[i*4+2];
@@ -90,7 +96,7 @@ function cutout(im){
  const big=Math.max(0,...size);let X0=w,Y0=h,X1=0,Y1=0;
  for(let i=0;i<N;i++){const keep=fg[i]&&size[lab[i]]>=Math.max(big*0.04,30);p[i*4+3]=keep?255:0;if(keep){const xx=i%w,yy=(i-xx)/w;X0=Math.min(X0,xx);X1=Math.max(X1,xx);Y0=Math.min(Y0,yy);Y1=Math.max(Y1,yy);}}
  if(X1<=X0)return null;x.putImageData(id,0,0);
- const bw=X1-X0+1,bh=Y1-Y0+1,k=Math.max(1,Math.floor(Math.min(470/bw,470/bh))),o=document.createElement('canvas');o.width=bw*k;o.height=bh*k;
+ const bw=X1-X0+1,bh=Y1-Y0+1,k=Math.min(470/bw,470/bh),o=document.createElement('canvas');o.width=Math.round(bw*k);o.height=Math.round(bh*k);
  const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(cv,X0,Y0,bw,bh,0,0,bw*k,bh*k);return o;}
 function flameEdge(){ // a row of flame tongues on top of the "อัปก่อนเลย" box, plus a few embers
  let d='M0 70',x=0,i=0;const r=k=>{const v=Math.sin(k*12.9898)*43758.5453;return v-Math.floor(v);};
@@ -108,7 +114,7 @@ function flameEdge(){ // a row of flame tongues on top of the "อัปก่�
  // and the sprite has crisp outlines, so flood the background in from the edges through smooth pixels
  if(D.shot){const im=await load(D.shot);if(im){const c=cutout(im);if(c)$("hero").appendChild(c);}}
  $("grid").innerHTML=D.stats.map(t=>`<div class="st t${t[2]}"><div class="k">${t[0]}</div><div class="x">${t[1]}</div></div>`).join("");
- $("best").innerHTML=D.best.map(b=>`<div class="it"><div class="n">${b[0]}</div><div class="d">${b[1]} ได้ดาเมจ <b>${b[2]}</b></div></div>`).join('');
+ $("best").innerHTML=D.best.map(b=>`<div class="it"><div class="n">${b[0]}</div><div class="d">${b[3]?b[3]:`${b[1]} ได้ดาเมจ <b>${b[2]}</b>`}</div></div>`).join('');
  $("ok").innerHTML=D.ok.join('<br>')||'-';$("no").innerHTML=D.no.join('<br>')||'-';
  flameEdge();
  $("note").textContent=D.note;$("date").textContent=D.date;
