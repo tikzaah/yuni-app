@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"IBM Plex Sans Thai",sans-serif;color:#fff;background:#000}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.shadeT{position:absolute;left:0;right:0;top:0;height:620px;background:linear-gradient(180deg,rgba(6,8,20,.92) 0%,rgba(6,8,20,.7) 55%,rgba(6,8,20,0) 100%)}
+.shadeB{position:absolute;left:0;right:0;bottom:0;height:1100px;background:linear-gradient(0deg,rgba(6,8,20,1) 0%,rgba(6,8,20,.96) 45%,rgba(6,8,20,.75) 70%,rgba(6,8,20,0) 100%)}
+.top{position:absolute;left:64px;right:64px;top:56px;display:flex;justify-content:space-between;align-items:center;font-size:24px;letter-spacing:3px;color:rgba(255,255,255,.7)}
+.top b{color:var(--ac);font-weight:600}
+.pill{letter-spacing:0;font-size:24px;padding:8px 22px;border-radius:30px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);color:#fff}
+.who{position:absolute;left:64px;right:64px;top:150px;display:flex;gap:30px;align-items:center}
+.av{width:170px;height:170px;border-radius:50%;padding:5px;background:linear-gradient(160deg,var(--ac),rgba(255,255,255,.3));flex:none}
+.av div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:rgba(10,12,28,.85);display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(255,255,255,.55);text-align:center;line-height:1.3}
+.av img{width:100%;height:100%;object-fit:cover}
+.name{font-family:"Playfair Display","IBM Plex Sans Thai",serif;font-style:italic;font-size:96px;line-height:1;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.job{font-size:32px;margin-top:10px;color:rgba(255,255,255,.8)}
+.job b{color:var(--ac);font-weight:600}
+.panel{position:absolute;left:64px;right:64px;bottom:70px}
+.stats{border-radius:26px;padding:22px 26px 24px;background:rgba(6,8,20,.6);backdrop-filter:blur(10px)}
+.sh{font-size:24px;color:rgba(255,255,255,.75);font-weight:600}.sh span{font-weight:400;font-size:20px;color:rgba(255,255,255,.45)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.st{border-radius:16px;padding:10px 16px;background:rgba(255,255,255,.06);border:2px solid transparent}
+.st .k{font-size:20px;color:rgba(255,255,255,.6)}.st .x{font-size:32px;font-weight:700;line-height:1.2}
+.st.t1{border-color:var(--ac)}.st.t1 .x{color:var(--ac)}.st.t3 .x{color:rgba(255,255,255,.5)}
+.gauge{border-radius:26px;padding:22px 30px 26px;background:rgba(6,8,20,.55);backdrop-filter:blur(10px)}
+.gauge .l{font-size:24px;color:rgba(255,255,255,.65)}
+.gauge .v{font-size:60px;font-weight:700;line-height:1.1}
+.gauge .v span{font-size:30px;color:rgba(255,255,255,.6);font-weight:400}
+.gauge .v small{font-size:26px;font-weight:600;margin-left:14px}
+.track{height:14px;border-radius:8px;background:rgba(255,255,255,.15);margin-top:12px;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.track em{position:absolute;right:0;top:-8px;bottom:-8px;width:3px;background:#fff}
+.best{margin-top:24px;border-radius:30px;padding:28px 34px;background:rgba(255,255,255,.08);border:2px solid var(--ac);box-shadow:0 0 40px var(--glow)}
+.best h3{font-size:26px;color:var(--ac);letter-spacing:2px;font-weight:600}
+.items{display:flex;gap:24px;margin-top:14px}
+.it{flex:1}.it .n{font-size:46px;font-weight:700}
+.it .d{font-size:24px;color:rgba(255,255,255,.7)}.it .d b{color:var(--ac)}
+.two{display:flex;gap:22px;margin-top:22px}
+.col{flex:1;border-radius:26px;padding:22px 28px;background:rgba(255,255,255,.07)}
+.col h4{font-size:24px;letter-spacing:2px;font-weight:600}
+.col p{font-size:29px;margin-top:8px;line-height:1.5}
+.ok h4{color:#bfe8ff}.no h4{color:rgba(255,255,255,.55)}.no p{color:rgba(255,255,255,.55)}
+.foot{display:flex;justify-content:space-between;margin-top:26px;font-size:20px;color:rgba(255,255,255,.45)}
+</style></head><body>
+<div class="bg" id="bg"></div><div class="shadeT"></div><div class="shadeB"></div>
+<div class="top"><span><b>R00KIE</b> STAT CHECK</span><span class="pill" id="boss"></span></div>
+<div class="who"><div class="av"><div id="av">รูปจาก<br>ภาพแคป</div></div>
+ <div><div class="name" id="name"></div><div class="job" id="job"></div></div></div>
+<div class="panel">
+ <div class="stats"><div class="sh">สแตทปัจจุบัน <span>(จากภาพแคป ก่อนใส่ฟูลบัฟ)</span></div><div class="grid" id="grid"></div></div>
+ <div class="best"><h3>🔥 อัปก่อนเลย</h3><div class="items" id="best"></div></div>
+ <div class="two">
+  <div class="col ok"><h4>✨ อัปได้</h4><p id="ok"></p></div>
+  <div class="col no"><h4>⏸ พักไว้ก่อน</h4><p id="no"></p></div>
+ </div>
+ <div class="foot"><span id="note"></span><span id="date"></span></div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const THEME={phantom:{bg:'stat/bg/phantom.jpg',ac:'#8fe3ff',glow:'rgba(110,210,255,.35)'},
+ flamewizard:{bg:'stat/bg/flamewizard.jpg',ac:'#ffb35c',glow:'rgba(255,140,60,.35)'},
+ blazewizard:{bg:'stat/bg/flamewizard.jpg',ac:'#ffb35c',glow:'rgba(255,140,60,.35)'}};
+const PLAIN={bg:'',ac:'#f2c46d',glow:'rgba(242,196,109,.3)'};
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+(async()=>{
+ const D=await (await fetch('https://r00kie.washqapp.com/exec?a=statcard',{method:'POST'})).json();
+ const T=THEME[D.theme]||PLAIN;document.body.style.setProperty('--ac',T.ac);document.body.style.setProperty('--glow',T.glow);
+ if(T.bg){$("bg").style.backgroundImage=`url(${T.bg})`;await load(T.bg);}
+ else $("bg").style.background='radial-gradient(900px 800px at 50% 35%,#3a2160,#120a20 75%)';
+ $("boss").textContent='🎯 '+D.boss;$("name").textContent=D.name;
+ $("job").innerHTML=`<b>${D.job}</b> · Lv.${D.lv} · ${D.line}`;
+ // avatar: the character stands in the right panel of the stat page; the game scales its UI by screen height
+ if(D.shot){const im=await load(D.shot);if(im){const H=im.height,W=im.width,s=0.274*H,cx=W-0.343*H,cy=0.4675*H;
+  const c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').drawImage(im,cx-s/2,cy-s/2,s,s,0,0,480,480);
+  $("av").innerHTML='';const o=new Image();o.src=c.toDataURL('image/jpeg',.9);$("av").appendChild(o);}}
+ $("grid").innerHTML=D.stats.map(t=>`<div class="st t${t[2]}"><div class="k">${t[0]}</div><div class="x">${t[1]}</div></div>`).join("");
+ $("best").innerHTML=D.best.map(b=>`<div class="it"><div class="n">${b[0]}</div><div class="d">${b[1]} ได้ดาเมจ <b>${b[2]}</b></div></div>`).join('');
+ $("ok").innerHTML=D.ok.join('<br>')||'-';$("no").innerHTML=D.no.join('<br>')||'-';
+ $("note").textContent=D.note;$("date").textContent=D.date;
+ await document.fonts.ready;setTimeout(()=>{window.FAMEH=1920;},300);
+})();
+</script></body></html>
