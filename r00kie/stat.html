@@ -9,7 +9,7 @@ body{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"I
 .shadeB{position:absolute;left:0;right:0;bottom:0;height:1100px;background:linear-gradient(0deg,rgba(6,8,20,1) 0%,rgba(6,8,20,.96) 45%,rgba(6,8,20,.75) 70%,rgba(6,8,20,0) 100%)}
 .top{position:absolute;left:64px;right:64px;top:56px;display:flex;justify-content:space-between;align-items:center;font-size:24px;letter-spacing:3px;color:rgba(255,255,255,.7)}
 .top b{color:var(--ac);font-weight:600}
-.pill{letter-spacing:0;font-size:24px;padding:8px 22px;border-radius:30px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);color:#fff}
+.pill{letter-spacing:0;font-size:24px;padding:8px 22px;border-radius:30px;background:rgba(255,255,255,.12);color:#fff}
 .hero{position:absolute;left:20px;top:120px;width:470px;height:470px;display:flex;align-items:flex-end;justify-content:center}
 .hero::before{content:'';position:absolute;left:30px;right:30px;top:60px;bottom:0;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);filter:blur(6px)}
 .hero canvas{position:relative;max-width:100%;max-height:100%;image-rendering:pixelated;filter:drop-shadow(0 0 14px var(--glow)) drop-shadow(0 10px 18px rgba(0,0,0,.55))}
@@ -18,13 +18,13 @@ body{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"I
 .job{font-size:30px;margin-top:12px;color:rgba(255,255,255,.85)}
 .job b{color:var(--ac);font-weight:600}
 .panel{position:absolute;left:64px;right:64px;bottom:70px}
-.stats{border-radius:26px;padding:22px 26px 24px;background:rgba(6,8,20,.6);backdrop-filter:blur(10px)}
+.stats{border-radius:26px;padding:22px 26px 24px;background:rgba(6,8,20,.72);}
 .sh{font-size:24px;color:rgba(255,255,255,.75);font-weight:600}.sh span{font-weight:400;font-size:20px;color:rgba(255,255,255,.45)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 .st{border-radius:16px;padding:10px 16px;background:rgba(255,255,255,.06);border:2px solid transparent}
 .st .k{font-size:20px;color:rgba(255,255,255,.6)}.st .x{font-size:32px;font-weight:700;line-height:1.2}
 .st.t1{border-color:var(--ac)}.st.t1 .x{color:var(--ac)}.st.t3 .x{color:rgba(255,255,255,.5)}
-.gauge{border-radius:26px;padding:22px 30px 26px;background:rgba(6,8,20,.55);backdrop-filter:blur(10px)}
+.gauge{border-radius:26px;padding:22px 30px 26px;background:rgba(6,8,20,.55);}
 .gauge .l{font-size:24px;color:rgba(255,255,255,.65)}
 .gauge .v{font-size:60px;font-weight:700;line-height:1.1}
 .gauge .v span{font-size:30px;color:rgba(255,255,255,.6);font-weight:400}
@@ -64,10 +64,26 @@ body{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"I
 </div>
 <script>
 const $=i=>document.getElementById(i);
-const THEME={phantom:{bg:'stat/bg/phantom.jpg',ac:'#8fe3ff',glow:'rgba(110,210,255,.35)'},
- flamewizard:{bg:'stat/bg/flamewizard.jpg',ac:'#ffb35c',glow:'rgba(255,140,60,.35)'},
- blazewizard:{bg:'stat/bg/flamewizard.jpg',ac:'#ffb35c',glow:'rgba(255,140,60,.35)'}};
-const PLAIN={bg:'',ac:'#f2c46d',glow:'rgba(242,196,109,.3)'};
+const ART={};'phantom flamewizard aran archmageice dawnwarrior evan hero mercedes nightwalker paladin shadower thunderbreaker windarcher bowmaster marksman luminous shade'.split(' ').forEach(k=>ART[k]='stat/bg/'+k+'.jpg');ART.blazewizard=ART.flamewizard; // official job art; others: colours only
+// job colours: [accent, deep background, mid glow]
+const COL={phantom:['#f2c46d','#160a20','#5b2a86'],hero:['#ffb347','#2a1406','#a34a12'],paladin:['#ffe08a','#1c1a2e','#6d6aa8'],darkknight:['#c084fc','#12081f','#4c1d95'],
+ archmagefire:['#ff8a5c','#1f0a0a','#9a2a1a'],archmageice:['#8fe3ff','#061826','#1f6f9a'],bishop:['#fff1a8','#1c1a10','#b59a3a'],
+ bowmaster:['#b8f28a','#0d1f0a','#3f7a1f'],marksman:['#9fd4ff','#0a1424','#2f5c8f'],pathfinder:['#7ff0d8','#061f1c','#1f7a6a'],
+ nightlord:['#a5b4fc','#0b0b1f','#3730a3'],shadower:['#f87171','#1a0808','#7f1d1d'],dualblade:['#e879f9','#1a0820','#86198f'],
+ buccaneer:['#fcd34d','#1f1606','#92570f'],corsair:['#7dd3fc','#071826','#0e5a85'],cannoneer:['#fdba74','#1f1208','#9a4a12'],
+ dawnwarrior:['#fde68a','#1f1a08','#b68a1a'],flamewizard:['#ffb35c','#1f0a04','#a33a12'],blazewizard:['#ffb35c','#1f0a04','#a33a12'],
+ windarcher:['#86efac','#071f12','#15803d'],nightwalker:['#a78bfa','#0c0820','#4c1d95'],thunderbreaker:['#93c5fd','#081226','#1d4ed8'],
+ mihile:['#fef3c7','#1a160c','#a16207'],aran:['#bae6fd','#0a1a26','#0369a1'],evan:['#fca5a5','#1f0a0c','#b91c1c'],luminous:['#e9d5ff','#14081f','#7e22ce'],
+ mercedes:['#bbf7d0','#08200f','#16a34a'],shade:['#a5f3fc','#062026','#0e7490'],battlemage:['#d8b4fe','#140620','#6b21a8'],
+ wildhunter:['#d9f99d','#141f06','#4d7c0f'],mechanic:['#fca5a5','#1f0b0b','#991b1b'],blaster:['#fdba74','#1a1008','#9a3412'],
+ xenon:['#67e8f9','#05171c','#0e7490'],demonslayer:['#f472b6','#1f0614','#9d174d'],demonavenger:['#fb7185','#1f060c','#9f1239'],
+ kaiser:['#fdba74','#200d05','#c2410c'],angelicbuster:['#f9a8d4','#200a18','#db2777'],cadena:['#cbd5e1','#0f1218','#475569'],
+ illium:['#93c5fd','#0a1020','#1e40af'],ark:['#fca5a5','#1a0610','#7f1d1d'],kinesis:['#c4b5fd','#0e0a20','#5b21b6'],
+ zero:['#fde68a','#14120a','#a16207'],adele:['#bfdbfe','#0a1222','#1e3a8a'],khali:['#fcd34d','#1f1405','#b45309'],lara:['#bef264','#10200a','#4d7c0f'],
+ kain:['#f87171','#1a0606','#991b1b'],hayato:['#fecaca','#1f0a0a','#b91c1c'],kanna:['#f9a8d4','#1f0a16','#be185d'],noahblade:['#a5f3fc','#071a20','#0e7490']};
+function themeOf(k){k=String(k||'');const key=Object.keys(Object.assign({},ART,COL)).sort((a,b)=>b.length-a.length).find(x=>k.indexOf(x)===0);
+ const c=(key&&COL[key])||['#f2c46d','#120a20','#3a2160'],art=key&&ART[key];
+ return {ac:c[0],glow:c[0]+'59',bg:art||'',plain:`radial-gradient(900px 900px at 70% 30%,${c[2]}cc,transparent 70%),radial-gradient(700px 700px at 10% 80%,${c[2]}66,transparent 70%),linear-gradient(170deg,${c[1]},#05060c)`};}
 const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
 function dialog(im){ // the stat window: find its slate header bar (it may not fill the screen)
  const W=im.width,H=Math.ceil(im.height*0.2),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;
@@ -105,9 +121,9 @@ function flameEdge(){ // a row of flame tongues on top of the "อัปก่�
  const b=$("bestbox");for(let k=0;k<14;k++){const e=document.createElement('i');e.className='ember';const z=3+r(k+3)*5;e.style.cssText=`width:${z}px;height:${z}px;left:${4+r(k+11)*92}%;top:${-90+r(k+5)*60}px;opacity:${.5+r(k)*.5}`;b.appendChild(e);}}
 (async()=>{
  const D=await (await fetch('https://r00kie.washqapp.com/exec?a=statcard',{method:'POST'})).json();
- const T=THEME[D.theme]||PLAIN;document.body.style.setProperty('--ac',T.ac);document.body.style.setProperty('--glow',T.glow);
+ const T=themeOf(D.theme);document.body.style.setProperty('--ac',T.ac);document.body.style.setProperty('--glow',T.glow);
  if(T.bg){$("bg").style.backgroundImage=`url(${T.bg})`;await load(T.bg);}
- else $("bg").style.background='radial-gradient(900px 800px at 50% 35%,#3a2160,#120a20 75%)';
+ else $("bg").style.background=T.plain;
  $("boss").textContent='🎯 '+D.boss;$("name").textContent=D.name;
  $("job").innerHTML=`<b>${D.job}</b> · Lv.${D.lv} · ${D.line}`;
  // character: stands in the right panel of the stat page (UI scales with screen height); the scene behind is blurred
