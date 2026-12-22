@@ -80,7 +80,7 @@ const COL={phantom:['#f2c46d','#160a20','#5b2a86'],hero:['#ffb347','#2a1406','#a
  kaiser:['#fdba74','#200d05','#c2410c'],angelicbuster:['#f9a8d4','#200a18','#db2777'],cadena:['#cbd5e1','#0f1218','#475569'],
  illium:['#93c5fd','#0a1020','#1e40af'],ark:['#fca5a5','#1a0610','#7f1d1d'],kinesis:['#c4b5fd','#0e0a20','#5b21b6'],
  zero:['#fde68a','#14120a','#a16207'],adele:['#bfdbfe','#0a1222','#1e3a8a'],khali:['#fcd34d','#1f1405','#b45309'],lara:['#bef264','#10200a','#4d7c0f'],
- kain:['#f87171','#1a0606','#991b1b'],hayato:['#fecaca','#1f0a0a','#b91c1c'],kanna:['#f9a8d4','#1f0a16','#be185d'],noahblade:['#a5f3fc','#071a20','#0e7490'],lynn:['#bbf7d0','#0a1f14','#15803d'],hoyoung:['#fde68a','#1a1408','#a16207']};
+ kain:['#f87171','#1a0606','#991b1b'],hayato:['#fecaca','#1f0a0a','#b91c1c'],kanna:['#f9a8d4','#1f0a16','#be185d'],noahblade:['#a5f3fc','#071a20','#0e7490'],lynn:['#bbf7d0','#0a1f14','#15803d'],erel:['#a5d8ff','#071428','#1e4f9a'],hoyoung:['#fde68a','#1a1408','#a16207']};
 Object.keys(COL).forEach(k=>{if(!NOART.includes(k))ART[k]='stat/bg/'+k+'.jpg'});ART.blazewizard=ART.flamewizard;
 function themeOf(k){k=String(k||'');const key=Object.keys(Object.assign({},ART,COL)).sort((a,b)=>b.length-a.length).find(x=>k.indexOf(x)===0);
  const c=(key&&COL[key])||['#f2c46d','#120a20','#3a2160'],art=key&&ART[key];
@@ -126,7 +126,8 @@ function flameEdge(){ // a row of flame tongues on top of the "อัปก่�
  if(T.bg){$("bg").style.backgroundImage=`url(${T.bg})`;await load(T.bg);}
  else $("bg").style.background=T.plain;
  $("boss").textContent='🎯 '+D.boss;$("name").textContent=D.name;
- $("job").innerHTML=`<b>${D.job}</b> · Lv.${D.lv} · ${D.line}`;
+ const E=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // job and name come from OCR
+ $("job").innerHTML=`<b>${E(D.job)}</b> · Lv.${E(D.lv)} · ${E(D.line)}`;
  // character: stands in the right panel of the stat page (UI scales with screen height); the scene behind is blurred
  // and the sprite has crisp outlines, so flood the background in from the edges through smooth pixels
  if(D.shot){const im=await load(D.shot);if(im){const c=cutout(im);if(c)$("hero").appendChild(c);}}

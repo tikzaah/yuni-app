@@ -86,7 +86,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 const GAS = 'https://script.google.com/macros/s/AKfycbzwk7Awpm6nxxFuOlPsE_auOIApEPi5ThoQmu52jKcmIX6DnAAtPPvUj2Lt6zB2F6DS0g/exec';
 const PI = 'https://r00kie.washqapp.com';
 const LIFF_ID = '2013101140-W8qzrdwL';
-const VER = '12-21a'; // shown at the bottom of the menu: tells which page version the phone has
+const VER = '12-22a'; // shown at the bottom of the menu: tells which page version the phone has
 let BASE = GAS; // the guild server on the Pi when it answers fast, else Google Apps Script
 const piUp = (async () => {
   try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 1500);
@@ -95,8 +95,8 @@ const piUp = (async () => {
   } catch (e) { /* Pi offline: stay on Google */ }
 })();
 const JOBS = {
-  'สายนักรบ (Warrior)': ['Hero','Paladin','Dark Knight','Dawn Warrior (Soul Master)','Mihile','Aran','Demon Slayer','Demon Avenger','Blaster','Kaiser','Adele','Zero'],
-  'สายเวทย์ (Magician)': ['Arch Mage (Fire / Poison)','Arch Mage (Ice / Lightning)','Bishop','Blaze Wizard (Flame Wizard)','Evan','Luminous','Battle Mage','Kanna','Kinesis','Lara','Sia Astelle','Lynn'],
+  'สายนักรบ (Warrior)': ['Hero','Paladin','Dark Knight','Dawn Warrior (Soul Master)','Mihile','Aran','Demon Slayer','Demon Avenger','Blaster','Kaiser','Adele','Zero','Erel'],
+  'สายเวท (Magician)': ['Arch Mage (Fire / Poison)','Arch Mage (Ice / Lightning)','Bishop','Blaze Wizard (Flame Wizard)','Evan','Luminous','Battle Mage','Kanna','Kinesis','Lara','Sia Astelle','Lynn'],
   'สายธนู (Bowman)': ['Bow Master','Marksman (Crossbow Master)','Pathfinder','Wind Archer (Wind Shooter)','Mercedes','Wild Hunter','Kain'],
   'สายโจร (Thief)': ['Night Lord','Shadower','Dual Blade','Night Walker','Phantom','Xenon','Cadena','Khali','Hoyoung'],
   'สายโจรสลัด (Pirate)': ['Buccaneer (Viper)','Corsair (Captain)','Cannoneer','Thunder Breaker (Striker)','Shade (Eunwol)','Mechanic','Angelic Buster','Ark','Hayato','Mo Xuan']
@@ -115,7 +115,7 @@ const nm = m => m.charName || m.lineName || '?';
 const pfImg = (m, size) => m.pic ? `<img class="pf" src="${esc(m.pic)}" width="${size}" height="${size}" alt="">`
   : `<div class="pf" style="width:${size}px;height:${size}px;background:hsl(${hue(m.lineName)},50%,40%)">${esc((m.lineName || '?').slice(0, 1))}</div>`;
 const JOB_AV = {}; ROSTER.forEach(r => { if (!JOB_AV[r.j]) JOB_AV[r.j] = r.a; });
-const LINE_COL = {'สายนักรบ (Warrior)': '#b4462f', 'สายเวทย์ (Magician)': '#5b4bc4', 'สายธนู (Bowman)': '#2f8f4e', 'สายโจร (Thief)': '#3d3f52', 'สายโจรสลัด (Pirate)': '#1f6fa8'};
+const LINE_COL = {'สายนักรบ (Warrior)': '#b4462f', 'สายเวท (Magician)': '#5b4bc4', 'สายธนู (Bowman)': '#2f8f4e', 'สายโจร (Thief)': '#3d3f52', 'สายโจรสลัด (Pirate)': '#1f6fa8'};
 const jobBadge = j => { const g = Object.keys(JOBS).find(k => JOBS[k].includes(j)); const ab = j.replace(/\(.*\)/, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${LINE_COL[g] || '#444a63'}"/><text x="50" y="62" font-family="Arial,sans-serif" font-weight="700" font-size="${ab.length > 2 ? 30 : 38}" fill="#fff" text-anchor="middle">${ab}</text></svg>`); };
 const ciSrc = m => m.charImg || (findR(m.charName) || {}).a || (m.job ? JOB_AV[m.job] || jobBadge(m.job) : '');
@@ -251,7 +251,7 @@ function vStatus() {
   <button class="btn ok big ${m.status === 'yes' && !off ? 'sel' : ''}" data-st="yes" ${off ? 'disabled' : ''}>✓ สะดวก ลงวอร์</button>
   <button class="btn big ${m.status === 'no' && !off ? 'sel' : ''}" data-st="no" ${off ? 'disabled' : ''}>✕ ไม่สะดวก (ลา)</button>
   <div class="box">ตอนนี้คุณ: ${chip(m.pos || 'pending')}<div class="mut" style="margin-top:6px">ตอบแล้ว ${S.counts.yes + S.counts.no}/${S.counts.total} · สะดวก ${S.counts.yes} · ลา ${S.counts.no}</div>
-  ${m.status === 'yes' && !m.cap ? '<div class="mut" style="color:var(--gold)">ยังไม่ได้กรอก Cap จะยังไม่ถูกจัดลงทีม</div>' : ''}</div>`;
+  ${m.status === 'yes' && !m.cap ? '<div class="mut" style="color:var(--gold)">ยังไม่ได้กรอก Cap ระบบยังจัดลงทีมให้ไม่ได้</div>' : ''}</div>`;
 }
 const card = m => `<button class="mc" data-det="${esc(m.userId)}"><div class="imgs">${pfImg(m, 30)}${ciImg(m, 40)}</div>
  <div class="nm"><b>${esc(nm(m))}</b><span>${esc(m.job || '-')}</span><span>${esc(m.lineName)}</span></div><div class="cp">${short(m.cap)}</div></button>`;
@@ -406,7 +406,7 @@ document.addEventListener('click', e => {
   if (t.dataset.det) { detailId = t.dataset.det; return go('detail'); }
   if (t.dataset.st) return run('setStatus', {status: t.dataset.st}, t.dataset.st === 'yes' ? 'บันทึก: สะดวก ✓' : 'บันทึก: ลา').then(r => {
     const me = r && S.members.find(m => m.userId === S.me.userId);
-    if (me && !(me.charName && me.cap > 0)) { go('profile'); toast('บันทึกแล้ว · กรอกตัวละคร/Cap ก่อนนะ จึงจะถูกจัดลงทีม'); } // no character yet: open the update page
+    if (me && me.status === 'yes' && !(me.charName && me.cap > 0)) { go('profile'); toast('บันทึกแล้ว · กรอกตัวละคร/Cap ก่อนนะ ระบบถึงจะจัดลงทีมให้'); } // said yes with no character yet: open the update page
   });
   if (t.dataset.buff) { const m = S.members.find(x => x.userId === t.dataset.buff), on = !m.buff, name = nm(m);
     return run('setBuff', {userId: m.userId, buff: on, pin: PIN}, (on ? 'ตั้งเป็นแย่งบัฟ: ' : 'ย้ายไปตีบอส: ') + name).then(r => {
